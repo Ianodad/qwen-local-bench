@@ -126,7 +126,7 @@ def blind():
                   "Reply with ONLY this JSON: {\"A\": {\"score\": <0-3>, \"reason\": \"<max 30 words>\"}, \"B\": {\"score\": <0-3>, \"reason\": \"<max 30 words>\"}}")
         a, b = [os.path.join(work, "%s_%s.png" % (k, L)) for L in "AB"]
         for attempt in range(2):
-            p = subprocess.run(["/home/box/.local/bin/codex", "exec", "-m", "gpt-6.1-sol", "-s", "read-only", "--skip-git-repo-check",
+            p = subprocess.run([os.environ.get("CODEX_BIN", "codex"), "exec", "-m", "gpt-6.1-sol", "-s", "read-only", "--skip-git-repo-check",
                                 "-C", work, "-i", a, "-i", b], input=prompt, capture_output=True, text=True, timeout=900)
             out = p.stdout
             got = None
