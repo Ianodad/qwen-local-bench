@@ -1,0 +1,19 @@
+{
+ "model": "qwen3.6-35b-a3b-4bit",
+ "prompt": "analog_clock",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 5569,
+ "total_s": 78.95254554203711,
+ "ttft_s": 0.1901656670961529,
+ "gen_tps": 70.70829001336728,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 1724,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 8904,
+ "svg_sha256": "75c7225d91c8b9cd",
+ "raw_sha256": "503a3416484152d6",
+ "time": "2026-12-09 18:59:40 EAT"
+}

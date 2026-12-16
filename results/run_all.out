@@ -1,0 +1,6 @@
+start 2026-12-09 15:59:36 EAT
+items: 42 {'math': 10, 'code': 8, 'instruction': 8, 'summary': 4, 'knowledge': 12}
+SELFTEST PASS
+qwen3.6-35b-a3b-4bit done 16:19:26
+qwen4-35b-a3b-4bit done 16:23:29
+end 2026-12-09 16:23:29 EAT

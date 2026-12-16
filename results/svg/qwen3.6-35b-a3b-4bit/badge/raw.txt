@@ -1,0 +1,123 @@
+1.  **Analyze the Request:**
+    *   **Topic:** Circular badge logo for a coffee shop called "Kericho Roast".
+    *   **Required Elements:** Text "KERICHO ROAST", text "Est. 2026", and a coffee cup or coffee bean emblem.
+    *   **Constraints:** At most 3 colors, single self-contained SVG, no external resources, valid SVG code only.
+    *   **Output Format:** A single code block containing the SVG.
+
+2.  **Design Concept & Color Palette:**
+    *   **Colors:** I will use a rich, warm palette of 3 colors:
+        *   `#1A0F0A` (Very Dark Roast Brown/Black) - For the outer badge background, text, and fine details.
+        *   `#D4A373` (Warm Latte/Gold) - For the inner badge background, coffee cup, and accents.
+        *   `#FFFFFF` (White) - For the steam, inner text, and highlights.
+    *   **Layout:** A classic circular badge design.
+        *   Outer dark circle with a double gold ring.
+        *   Inner gold circle containing the central emblem.
+        *   Text "KERICHO ROAST" arched along the top inside the outer ring.
+        *   Text "Est. 2026" arched along the bottom inside the outer ring.
+        *   A stylized, elegant coffee cup with steam rising, and a coffee bean resting at the base of the cup.
+
+3.  **Drafting the SVG Elements:**
+    *   **ViewBox:** `0 0 500 500` to give plenty of space for the 500x500 canvas.
+    *   **Backgrounds:**
+        *   Outer circle: `cx="250" cy="250" r="230"` fill `#1A0F0A`.
+        *   Inner circle: `cx="250" cy="250" r="180"` fill `#D4A373`.
+    *   **Text Arcs:**
+        *   Using `<path>` with `A` (arc) commands to create invisible paths for the text to follow.
+        *   Top arc: `M 70 250 A 180 180 0 1 1 430 250` (Radius 180, perfectly fitting inside the inner circle).
+        *   Bottom arc: `M 70 250 A 180 180 0 0 1 430 250` (Inverted direction for bottom text).
+        *   Text elements: `<text>` with `textPath` referencing the arcs. Font will be a clean, bold sans-serif stack.
+    *   **Coffee Cup Emblem:**
+        *   Centered around `(250, 250)`.
+        *   Cup body: A custom `<path>` drawing a rounded cup shape.
+        *   Handle: A `<path>` on the right side.
+        *   Saucer: An `<ellipse>` at the bottom.
+        *   Steam: Three elegant `<path>` curves rising from the cup.
+    *   **Coffee Bean Emblem:**
+        *   Placed at the bottom of the cup (`cy=335`).
+        *   Bean shape: A custom `<path>` with a center crease line.
+    *   **Accents:**
+        *   Small gold stars/diamonds separating the top and bottom text.
+        *   A few subtle background dots in the inner circle to add a premium badge feel.
+
+4.  **Refining Coordinates & Math:**
+    *   *Top Text Arc:* Starts at `(70, 250)`, goes through `(250, 70)`, ends at `(430, 250)`.
+    *   *Bottom Text Arc:* Starts at `(70, 250)`, goes through `(250, 430)`, ends at `(430, 250)`.
+    *   *Cup Body:* `M 190 210 C 190 280, 210 310, 250 310 C 290 310, 310 280, 310 210 Z` (Perfectly centered).
+    *   *Bean:* `M 250 325 C 265 325, 270 330, 270 335 C 270 340, 265 345, 250 345 C 235 345, 230 340, 230 335 C 230 330, 235 325, 250 325 Z` (Sits perfectly on the saucer).
+
+5.  **Final Code Assembly:**
+    *   Ensure all tags are closed.
+    *   Verify color count (exactly 3).
+    *   Check that no external fonts or images are linked.
+    *   Wrap in the requested markdown block.
+</think>
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Invisible paths for text to follow -->
+    <path id="topArc" d="M 70 250 A 180 180 0 1 1 430 250" fill="none" />
+    <path id="bottomArc" d="M 70 250 A 180 180 0 0 1 430 250" fill="none" />
+  </defs>
+
+  <!-- Outer Badge Background -->
+  <circle cx="250" cy="250" r="230" fill="#1A0F0A" />
+  
+  <!-- Outer Rings -->
+  <circle cx="250" cy="250" r="215" fill="none" stroke="#D4A373" stroke-width="4" />
+  <circle cx="250" cy="250" r="205" fill="none" stroke="#D4A373" stroke-width="2" />
+
+  <!-- Inner Badge Background -->
+  <circle cx="250" cy="250" r="180" fill="#D4A373" />
+
+  <!-- Inner Decorative Dots -->
+  <circle cx="250" cy="100" r="3" fill="#1A0F0A" />
+  <circle cx="250" cy="400" r="3" fill="#1A0F0A" />
+  <circle cx="100" cy="250" r="3" fill="#1A0F0A" />
+  <circle cx="400" cy="250" r="3" fill="#1A0F0A" />
+
+  <!-- Text: KERICHO ROAST -->
+  <text fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="3">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">KERICHO ROAST</textPath>
+  </text>
+
+  <!-- Text: Est. 2026 -->
+  <text fill="#1A0F0A" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="26" letter-spacing="2">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">Est. 2026</textPath>
+  </text>
+
+  <!-- Text Separators (Stars) -->
+  <polygon points="70,242 73,248 79,248 74,252 76,258 70,254 64,258 66,252 61,248 67,248" fill="#D4A373" />
+  <polygon points="430,242 433,248 439,248 434,252 436,258 430,254 424,258 426,252 421,248 427,248" fill="#D4A373" />
+
+  <!-- Central Emblem: Coffee Cup -->
+  <g id="coffee-cup">
+    <!-- Steam -->
+    <path d="M 235 195 C 225 175, 245 160, 235 140" fill="none" stroke="#1A0F0A" stroke-width="4" stroke-linecap="round" />
+    <path d="M 250 190 C 240 170, 260 155, 250 135" fill="none" stroke="#1A0F0A" stroke-width="4" stroke-linecap="round" />
+    <path d="M 265 195 C 255 175, 275 160, 265 140" fill="none" stroke="#1A0F0A" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Cup Handle -->
+    <path d="M 305 230 C 335 230, 335 280, 305 280" fill="none" stroke="#1A0F0A" stroke-width="8" stroke-linecap="round" />
+
+    <!-- Cup Body -->
+    <path d="M 190 210 C 190 280, 210 310, 250 310 C 290 310, 310 280, 310 210 Z" fill="#D4A373" stroke="#1A0F0A" stroke-width="6" stroke-linejoin="round" />
+    
+    <!-- Coffee Liquid -->
+    <ellipse cx="250" cy="210" rx="55" ry="12" fill="#1A0F0A" />
+    <ellipse cx="250" cy="210" rx="45" ry="6" fill="#D4A373" />
+
+    <!-- Saucer -->
+    <ellipse cx="250" cy="325" rx="75" ry="15" fill="#D4A373" stroke="#1A0F0A" stroke-width="6" />
+    <ellipse cx="250" cy="325" rx="55" ry="8" fill="#1A0F0A" />
+  </g>
+
+  <!-- Central Emblem: Coffee Bean -->
+  <g id="coffee-bean">
+    <!-- Bean Shape -->
+    <path d="M 250 325 C 265 325, 270 330, 270 335 C 270 340, 265 345, 250 345 C 235 345, 230 340, 230 335 C 230 330, 235 325, 250 325 Z" fill="#1A0F0A" />
+    <!-- Bean Crease -->
+    <path d="M 250 328 C 242 335, 242 342, 250 342" fill="none" stroke="#D4A373" stroke-width="2" stroke-linecap="round" />
+  </g>
+</svg>
+```

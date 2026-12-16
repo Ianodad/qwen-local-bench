@@ -1,0 +1,19 @@
+{
+ "model": "qwen3.6-35b-a3b-4bit",
+ "prompt": "badge",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 2882,
+ "total_s": 40.14712758315727,
+ "ttft_s": 0.1901222080923617,
+ "gen_tps": 72.13095076281573,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 3345,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 3321,
+ "svg_sha256": "08f81e564cc7b640",
+ "raw_sha256": "e05f60515c076c70",
+ "time": "2026-12-09 18:58:21 EAT"
+}

@@ -1,0 +1,73 @@
+{
+ "runs": true,
+ "passed": 11,
+ "total": 11,
+ "checks": [
+  {
+   "check": "loads_with_required_ids",
+   "pass": true,
+   "detail": "required ids present=True"
+  },
+  {
+   "check": "add_one_item",
+   "pass": true,
+   "detail": "items=['Buy milk\\nDelete']"
+  },
+  {
+   "check": "add_three_in_order",
+   "pass": true,
+   "detail": "items=['Buy milk\\nDelete', 'Pay rent\\nDelete', 'Call mum\\nDelete']"
+  },
+  {
+   "check": "empty_task_ignored",
+   "pass": true,
+   "detail": "0 items"
+  },
+  {
+   "check": "checkbox_marks_completed",
+   "pass": true,
+   "detail": "class='completed'"
+  },
+  {
+   "check": "uncheck_removes_completed",
+   "pass": true,
+   "detail": "class=''"
+  },
+  {
+   "check": "delete_middle_item",
+   "pass": true,
+   "detail": "items=['Buy milk\\nDelete', 'Call mum\\nDelete']"
+  },
+  {
+   "check": "list_persists_after_reload",
+   "pass": true,
+   "detail": "after reload items=['Buy milk\\nDelete', 'Pay rent\\nDelete']"
+  },
+  {
+   "check": "completed_state_persists",
+   "pass": true,
+   "detail": "classes=['', 'completed'] checked=[False, True]"
+  },
+  {
+   "check": "delete_persists_after_reload",
+   "pass": true,
+   "detail": "after reload items=['Pay rent\\nDelete']"
+  },
+  {
+   "check": "uses_localstorage_key_todos",
+   "pass": true,
+   "detail": "localStorage['todos'] set=True"
+  }
+ ],
+ "blocked_network_requests": [],
+ "network_ok": true,
+ "model": "qwen3.6-35b-a3b-4bit",
+ "project": "todo",
+ "run": 2,
+ "gen_tokens": 1630,
+ "gen_time_s": 25.487909875111654,
+ "lines_of_code": 192,
+ "finish_reason": "stop",
+ "code_sha256": "f466cb5d6f08df96",
+ "working": true
+}

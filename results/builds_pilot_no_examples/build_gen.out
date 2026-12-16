@@ -1,0 +1,5 @@
+loaded qwen3.6-35b-a3b-4bit 2.52 s
+todo 1 1727 tok 17.0 s stop last fenced block
+todo 2 1727 tok 16.9 s stop last fenced block
+todo 3 1727 tok 17.1 s stop last fenced block
+mpesa 1 8655 tok 100.0 s stop last fenced block

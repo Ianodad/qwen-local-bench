@@ -1,0 +1,18 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "project": "notes",
+ "run": 3,
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 4263,
+ "total_s": 81.73274666722864,
+ "ttft_s": 0.26827462506480515,
+ "gen_tps": 52.330763604565,
+ "finish_reason": "stop",
+ "truncated": false,
+ "thinking_chars": 13620,
+ "extraction": "last fenced block",
+ "code_sha256": "c431064fc671acce",
+ "raw_sha256": "c0a445cc9ed25002",
+ "time": "2026-12-09 18:36:01 EAT"
+}

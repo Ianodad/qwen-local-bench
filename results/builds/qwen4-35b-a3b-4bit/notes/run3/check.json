@@ -1,0 +1,69 @@
+{
+ "runs": true,
+ "passed": 13,
+ "total": 13,
+ "checks": [
+  {
+   "check": "test_01_empty_list",
+   "pass": true
+  },
+  {
+   "check": "test_02_create_returns_201_and_note",
+   "pass": true
+  },
+  {
+   "check": "test_03_ids_increase",
+   "pass": true
+  },
+  {
+   "check": "test_04_list_in_creation_order",
+   "pass": true
+  },
+  {
+   "check": "test_05_get_one",
+   "pass": true
+  },
+  {
+   "check": "test_06_get_missing_404",
+   "pass": true
+  },
+  {
+   "check": "test_07_update",
+   "pass": true
+  },
+  {
+   "check": "test_08_update_missing_404",
+   "pass": true
+  },
+  {
+   "check": "test_09_delete",
+   "pass": true
+  },
+  {
+   "check": "test_10_delete_missing_404",
+   "pass": true
+  },
+  {
+   "check": "test_11_deleted_id_not_reused",
+   "pass": true
+  },
+  {
+   "check": "test_12_empty_title_422",
+   "pass": true
+  },
+  {
+   "check": "test_13_missing_title_422",
+   "pass": true
+  }
+ ],
+ "error": "",
+ "model": "qwen4-35b-a3b-4bit",
+ "project": "notes",
+ "run": 3,
+ "gen_tokens": 4263,
+ "gen_time_s": 81.73274666722864,
+ "lines_of_code": 77,
+ "finish_reason": "stop",
+ "code_sha256": "c431064fc671acce",
+ "working": true
+}

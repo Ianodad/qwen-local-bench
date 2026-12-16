@@ -1,0 +1,74 @@
+{
+ "qwen4-35b-a3b-4bit": {
+  "icon": {
+   "score": 3,
+   "reason": "Clean, recognisable flat house icon with pitched roof, door, one window and chimney; all parts connect sensibly."
+  },
+  "kenya_flag": {
+   "score": 0,
+   "reason": "No drawing was produced."
+  },
+  "pelican_bike": {
+   "score": 3,
+   "reason": "Clear pelican with large pouched bill, white body and long neck, riding a recognisable bicycle with two wheels, frame, handlebars and pedals."
+  },
+  "bar_chart": {
+   "score": 3,
+   "reason": "All required elements are correct: exact title, ordered months, displayed values, proportional bar heights, labelled y axis and ticks, with clean, readable text."
+  },
+  "matatu": {
+   "score": 0,
+   "reason": "The image says no drawing was produced; no matatu is visible."
+  },
+  "badge": {
+   "score": 3,
+   "reason": "Clean circular badge with readable KERICHO ROAST and Est. 2026, a clear coffee bean emblem, three colours, and well-separated elements."
+  },
+  "analog_clock": {
+   "score": 3,
+   "reason": "Clean round clock with all 12 numbers, a longer minute hand pointing at 9, and an hour hand correctly positioned just before 4."
+  },
+  "savanna_scene": {
+   "score": 3,
+   "reason": "All required elements are clearly present, including a large setting sun, snowy peak, layered hills, flat-topped acacia, differently sized giraffes, birds and grass."
+  }
+ },
+ "qwen3.6-35b-a3b-4bit": {
+  "icon": {
+   "score": 3,
+   "reason": "Clearly recognisable flat house with pitched roof, door, one window and chimney. Clean shapes and sensible connections satisfy all required elements."
+  },
+  "kenya_flag": {
+   "score": 2,
+   "reason": "Recognisable Kenyan flag with correct stripe order and crossed spears, but white separators are too thick and the central shield lacks its required red coloring."
+  },
+  "pelican_bike": {
+   "score": 3,
+   "reason": "Recognisable white pelican with long neck and prominent bill pouch, positioned riding a clean bicycle with two wheels, frame, handlebars and pedals."
+  },
+  "bar_chart": {
+   "score": 3,
+   "reason": "Exact title, six correctly ordered months and values, proportional bars, labelled y axis with ticks, and clear, non-overlapping text."
+  },
+  "matatu": {
+   "score": 0,
+   "reason": "The image says no drawing was produced because of invalid XML; no matatu is visible."
+  },
+  "badge": {
+   "score": 2,
+   "reason": "Circular badge and coffee cup are clear, but Est. 2026 is not readable, and overlapping lettering compromises the shop name."
+  },
+  "analog_clock": {
+   "score": 1,
+   "reason": "Recognisable clock with a round face and 12 numbers, but the longer minute hand points at 12, showing the wrong time."
+  },
+  "savanna_scene": {
+   "score": 2,
+   "reason": "Recognisable savanna scene with giraffes, acacia, birds and snowy mountain, but the sun is mostly obscured and three distinct hill layers are missing."
+  }
+ },
+ "_meta": {
+  "reviewer": "codex exec -m gpt-6.1-sol -s read-only",
+  "labels": "randomised per prompt, key stored outside suite in _svg_keys/svg_key.json"
+ }
+}

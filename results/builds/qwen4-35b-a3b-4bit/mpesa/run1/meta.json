@@ -1,0 +1,18 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "project": "mpesa",
+ "run": 1,
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 16384,
+ "total_s": 576.9818382500671,
+ "ttft_s": 0.6432501249946654,
+ "gen_tps": 28.428012808289985,
+ "finish_reason": "length",
+ "truncated": true,
+ "thinking_chars": 49718,
+ "extraction": "no answer: thinking hit token limit",
+ "code_sha256": "e3b0c44298fc1c14",
+ "raw_sha256": "59cd4a1429b44981",
+ "time": "2026-12-09 18:22:30 EAT"
+}

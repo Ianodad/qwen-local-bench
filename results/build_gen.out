@@ -1,0 +1,22 @@
+start 2026-12-09 16:48:58 EAT
+loaded qwen3.6-35b-a3b-4bit 1.81 s
+todo 1 1630 tok 19.3 s stop last fenced block
+todo 2 1630 tok 25.5 s stop last fenced block
+todo 3 1630 tok 27.4 s stop last fenced block
+mpesa 1 11556 tok 187.5 s stop last fenced block
+mpesa 2 11556 tok 182.9 s stop last fenced block
+mpesa 3 11556 tok 182.0 s stop last fenced block
+notes 1 6097 tok 96.0 s stop last fenced block
+notes 2 6097 tok 94.5 s stop last fenced block
+notes 3 6097 tok 100.1 s stop last fenced block
+loaded qwen4-35b-a3b-4bit 7.93 s
+todo 1 1652 tok 69.7 s stop last fenced block
+todo 2 1652 tok 66.2 s stop last fenced block
+todo 3 1652 tok 67.1 s stop last fenced block
+mpesa 1 16384 tok 577.0 s length no answer: thinking hit token limit
+mpesa 2 16384 tok 268.8 s length no answer: thinking hit token limit
+mpesa 3 16384 tok 298.5 s length no answer: thinking hit token limit
+notes 1 4263 tok 79.5 s stop last fenced block
+notes 2 4263 tok 83.0 s stop last fenced block
+notes 3 4263 tok 81.7 s stop last fenced block
+end 2026-12-09 18:36:02 EAT

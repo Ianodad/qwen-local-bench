@@ -1,0 +1,11 @@
+.DS_Store
+._*
+__pycache__/
+*.pyc
+.venv*/
+.pw-browsers/
+.env
+.env.*
+*.safetensors
+*.gguf
+*.tgz

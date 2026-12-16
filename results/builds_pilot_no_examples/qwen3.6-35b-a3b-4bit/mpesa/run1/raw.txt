@@ -1,0 +1,465 @@
+Here's a thinking process:
+
+1.  **Understand the Goal**: The user wants a Python function `parse_mpesa_sms(sms: str) -> dict` that extracts specific fields from an M-Pesa confirmation SMS. The output dictionary must have exactly these keys: `transaction_code`, `amount`, `party`, `date`, `balance`.
+
+2.  **Analyze the Input (M-Pesa SMS)**: M-Pesa SMS messages in Kenya typically follow a specific format, but they can vary slightly depending on the transaction type (sent, received, paid to, withdrawn). I need to handle common patterns.
+   Typical M-Pesa SMS format (example):
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 sent to JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   Or:
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 received from JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   Or:
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 paid to 123456 (TILL NAME). Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   Or:
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 Withdrawn from AGENT NAME. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+
+   Key components to extract:
+   - `transaction_code`: Alphanumeric code at the start (e.g., `QWE1RT23YU`)
+   - `date`: Date in format like `3/12/26` (DD/MM/YY or similar)
+   - `amount`: Number after `KES`, without commas (e.g., `1000.00`)
+   - `party`: Name of person/business/agent, without phone/till/agent number, without trailing period.
+   - `balance`: New balance after `balance is KES`, without commas.
+
+3.  **Identify Patterns/Regex**:
+   Let's break down the SMS structure:
+   `[CODE] [DATE] [TIME] KES [AMOUNT] [ACTION] [PARTY_INFO]. Your new M-Pesa balance is KES [BALANCE]. Thank you.`
+
+   I'll need regex patterns to extract each part robustly.
+   - Code: `^([A-Z0-9]+)` (usually 10 chars, but let's keep it flexible)
+   - Date: `\d{1,2}/\d{2}/\d{2}`
+   - Amount: `KES\s+([\d,]+\.\d+)`
+   - Party: This is tricky. It's between the action word (sent to/received from/paid to/Withdrawn from) and the period before "Your new M-Pesa balance".
+   - Balance: `balance is KES\s+([\d,]+\.\d+)`
+
+   Let's construct a comprehensive regex or use sequential extraction.
+   Actually, M-Pesa SMS format is quite consistent:
+   `{CODE} {DATE} {TIME} KES {AMOUNT} {ACTION} {PARTY}. Your new M-Pesa balance is KES {BALANCE}. Thank you.`
+
+   Let's try to match the whole string with a regex:
+   `^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+\.\d+)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+\.\d+)\.\s+Thank you\.$`
+
+   Wait, the party name might contain parentheses like `(TILL NAME)` or phone numbers. The prompt says: "without any phone number, till number or agent number, and without a trailing period."
+   So if the SMS says `sent to 0712345678 JOHN DOE`, we need to extract `JOHN DOE`.
+   If it says `paid to 123456 (TILL NAME)`, we need `TILL NAME`.
+   If it says `Withdrawn from AGENT NAME`, we need `AGENT NAME`.
+
+   This suggests we need to clean the party string after extraction.
+   Let's extract the raw party string first, then clean it:
+   - Remove phone numbers (patterns like `07\d{8}`, `+2547\d{8}`, `\d{3}\s?\d{7,8}`)
+   - Remove till/agent numbers (patterns like `\d{3,6}` followed by optional parentheses)
+   - Remove trailing period
+   - Strip whitespace
+
+   Actually, M-Pesa SMS party field often looks like:
+   `0712345678 JOHN DOE`
+   `123456 (TILL NAME)`
+   `AGENT NAME`
+   `SAFARICOM`
+
+   A robust way: Extract everything between the action keyword and the period before "Your new M-Pesa balance". Then clean it.
+   Cleaning steps:
+   1. Remove trailing period.
+   2. Remove phone numbers: `\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b`
+   3. Remove till/agent numbers: `\b\d{3,6}\b` (but be careful not to remove parts of names, though till/agent numbers are usually 3-6 digits). Actually, M-Pesa till/agent numbers are 3-6 digits. We can remove them if they appear at the start or are isolated.
+   4. Strip extra spaces.
+
+   Alternatively, maybe the prompt expects a simpler regex that just grabs the text between the action and the period, then strips known patterns.
+   Let's look at typical M-Pesa SMS examples:
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 sent to 0712345678 JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 paid to 123456 (TILL NAME). Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 Withdrawn from AGENT NAME. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+
+   I'll write a function that:
+   1. Uses regex to extract code, date, amount, raw party, balance.
+   2. Cleans the raw party.
+   3. Returns the dict.
+
+   Let's refine the regex:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       # Pattern to match the whole SMS structure
+       pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+\.\d+)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+\.\d+)\.\s+Thank you\.$'
+       match = re.match(pattern, sms.strip(), re.IGNORECASE)
+       if not match:
+           raise ValueError("Invalid M-Pesa SMS format")
+
+       code = match.group(1)
+       date = match.group(2)
+       amount_str = match.group(3)
+       raw_party = match.group(5)
+       balance_str = match.group(6)
+
+       # Clean amount and balance (remove commas)
+       amount = float(amount_str.replace(',', ''))
+       balance = float(balance_str.replace(',', ''))
+
+       # Clean party
+       party = raw_party.strip().rstrip('.')
+       # Remove phone numbers (Kenyan format)
+       party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+       # Remove till/agent numbers (3-6 digits)
+       party = re.sub(r'\b\d{3,6}\b', '', party)
+       # Remove parentheses and content inside if it's just a number, but keep text
+       party = re.sub(r'\(\d{3,6}\)', '', party)
+       # Clean up extra spaces
+       party = re.sub(r'\s+', ' ', party).strip()
+
+       return {
+           "transaction_code": code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, let's test this mentally with examples:
+   Example 1: `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 sent to 0712345678 JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   - code: `QWE1RT23YU`
+   - date: `3/12/26`
+   - amount: `1000.0`
+   - raw_party: `0712345678 JOHN DOE`
+   - balance: `5000.0`
+   - party cleaning: removes phone -> ` JOHN DOE` -> strip -> `JOHN DOE`. Good.
+
+   Example 2: `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 paid to 123456 (TILL NAME). Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   - raw_party: `123456 (TILL NAME)`
+   - cleaning: removes `123456` -> ` (TILL NAME)` -> removes `(123456)`? Wait, `(TILL NAME)` doesn't match `\(\d{3,6}\)`. It matches `\(\w+\)`. The prompt says "without any phone number, till number or agent number". So `(TILL NAME)` should become `TILL NAME`.
+   Let's adjust cleaning: `party = re.sub(r'\(\d{3,6}\)', '', party)` handles `(123456)`. But what about `(TILL NAME)`? The prompt says "without any phone number, till number or agent number". It doesn't explicitly say to remove the parentheses around the name, but typically M-Pesa SMS shows `123456 (TILL NAME)`. If we remove the number, we get ` (TILL NAME)`. We should probably strip parentheses if they wrap the name, or just leave them? The prompt says "without any phone number, till number or agent number, and without a trailing period." It doesn't say remove parentheses. I'll keep parentheses if they are part of the name, but remove the number inside. Actually, M-Pesa often formats it as `123456 (TILL NAME)`. If I remove `123456`, I get ` (TILL NAME)`. I'll strip parentheses if they are around the name: `party = re.sub(r'\(([^)]+)\)', r'\1', party)`? Or just leave it. The prompt says "without any phone number, till number or agent number". I'll just remove the numeric part. Let's keep it simple: remove phone numbers, remove isolated 3-6 digit numbers, strip trailing period, collapse spaces.
+
+   Let's reconsider the regex. M-Pesa SMS might not always have "Thank you." at the end, or might have slight variations. But the prompt says "reads one M-Pesa confirmation SMS". I'll assume a standard format. To be robust, I'll make the regex slightly more flexible but still capture the required parts.
+
+   Actually, M-Pesa SMS format is very standardized:
+   `{CODE} {DATE} {TIME} KES {AMOUNT} {ACTION} {PARTY}. Your new M-Pesa balance is KES {BALANCE}. Thank you.`
+   I'll stick with the regex but make it case-insensitive and handle potential variations.
+
+   Let's refine the party cleaning:
+   ```python
+   party = raw_party.strip().rstrip('.')
+   # Remove Kenyan phone numbers
+   party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+   # Remove till/agent numbers (3-6 digits)
+   party = re.sub(r'\b\d{3,6}\b', '', party)
+   # Remove parentheses around numbers if any remain
+   party = re.sub(r'\(\d{3,6}\)', '', party)
+   # Clean up spaces
+   party = re.sub(r'\s+', ' ', party).strip()
+   ```
+   This should work for `0712345678 JOHN DOE` -> `JOHN DOE`
+   `123456 (TILL NAME)` -> `(TILL NAME)` (parentheses kept, which is fine, or I can remove them: `party = re.sub(r'\(([^)]+)\)', r'\1', party)` -> `TILL NAME`. I'll remove parentheses around the name to be cleaner, or just leave them. The prompt doesn't specify parentheses handling, just "without any phone number, till number or agent number". I'll strip parentheses if they wrap the name: `party = re.sub(r'\(([^)]+)\)', r'\1', party)`.
+
+   Wait, what if the party is just a name like `SAFARICOM`? The regex handles it.
+   What if the SMS says `Withdrawn from AGENT NAME`? Handled.
+   What if the SMS says `paid to 123456 (TILL NAME)`? Handled.
+
+   Let's test the regex against a few variations:
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 sent to 0712345678 JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 received from JOHN DOE. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 paid to 123456 (TILL NAME). Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 Withdrawn from AGENT NAME. Your new M-Pesa balance is KES 5,000.00. Thank you.`
+
+   All match.
+
+   One detail: The prompt says "date exactly as written in the message (for example "3/12/26")". My regex captures `\d{1,2}/\d{2}/\d{2}`, which matches that.
+
+   What about the amount? "without commas". I'll use `float(amount_str.replace(',', ''))`.
+
+   What about balance? Same.
+
+   Let's consider edge cases:
+   - SMS might have extra spaces.
+   - SMS might not have "Thank you." at the end. I'll make the end optional: `(\.\s+Thank you\.)?$`
+   - The action words: `sent to|received from|paid to|Withdrawn from` (case insensitive).
+   - The code: `[A-Z0-9]+`
+   - Date: `\d{1,2}/\d{2}/\d{2}`
+   - Time: `\d{2}:\d{2}`
+   - KES: `KES`
+   - Amount: `[\d,]+\.\d+`
+   - Party: `.+?` (non-greedy up to `.`)
+   - Balance: `[\d,]+\.\d+`
+
+   I'll adjust the regex to be more robust:
+   ```python
+   pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+\.\d+)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+\.\d+)(?:\.\s+Thank you\.)?$'
+   ```
+
+   Actually, M-Pesa SMS sometimes says "Your new M-Pesa balance is KES 5,000.00. Thank you." or just ends with the balance. I'll keep the optional part.
+
+   Let's write out the full function carefully.
+
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+\.\d+)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+\.\d+)(?:\.\s+Thank you\.)?$'
+       match = re.match(pattern, sms.strip(), re.IGNORECASE)
+       if not match:
+           raise ValueError("Invalid M-Pesa SMS format")
+
+       code = match.group(1)
+       date = match.group(2)
+       amount_str = match.group(3)
+       raw_party = match.group(5)
+       balance_str = match.group(6)
+
+       amount = float(amount_str.replace(',', ''))
+       balance = float(balance_str.replace(',', ''))
+
+       party = raw_party.strip().rstrip('.')
+       party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+       party = re.sub(r'\b\d{3,6}\b', '', party)
+       party = re.sub(r'\(\d{3,6}\)', '', party)
+       party = re.sub(r'\(([^)]+)\)', r'\1', party)
+       party = re.sub(r'\s+', ' ', party).strip()
+
+       return {
+           "transaction_code": code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `re.IGNORECASE` on the whole pattern might cause issues with the code if it's case-sensitive, but M-Pesa codes are usually uppercase. I'll keep `re.IGNORECASE` but it's fine. Actually, I'll remove `re.IGNORECASE` and just make the action words case-insensitive in the pattern, or keep it. It's fine.
+
+   Let's test mentally with `QWE1RT23YU 3/12/26 14:30 KES 1,000.00 paid to 123456 (TILL NAME). Your new M-Pesa balance is KES 5,000.00. Thank you.`
+   - `raw_party` = `123456 (TILL NAME)`
+   - After phone regex: `123456 (TILL NAME)`
+   - After 3-6 digit regex: ` (TILL NAME)`
+   - After parens around numbers: ` (TILL NAME)`
+   - After parens around name: `(TILL NAME)` -> `TILL NAME`
+   - After space cleanup: `TILL NAME`
+   Works.
+
+   What about `Withdrawn from AGENT NAME`?
+   - `raw_party` = `AGENT NAME`
+   - No numbers to remove.
+   - Result: `AGENT NAME`
+   Works.
+
+   What about `sent to 0712345678 JOHN DOE`?
+   - `raw_party` = `0712345678 JOHN DOE`
+   - Phone regex removes `0712345678` -> ` JOHN DOE`
+   - Result: `JOHN DOE`
+   Works.
+
+   One potential issue: M-Pesa SMS might sometimes have the amount without decimals, e.g., `KES 1,000`. The prompt says "as a float, without commas". My regex `[\d,]+\.\d+` requires decimals. I should make decimals optional: `[\d,]+(?:\.\d+)?`. But M-Pesa usually includes `.00`. I'll stick with `[\d,]+\.\d+` or make it `[\d,]+(?:\.\d+)?`. To be safe, I'll use `[\d,]+(?:\.\d+)?`. But the prompt says "as a float", so `float()` handles it. I'll adjust regex to `([\d,]+(?:\.\d+)?)`.
+
+   Actually, M-Pesa SMS always has `.00` for amounts. I'll keep `[\d,]+\.\d+` for simplicity, or make it `[\d,]+(?:\.\d+)?`. I'll use `[\d,]+(?:\.\d+)?` to be robust.
+
+   Let's refine the regex:
+   `r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+(?:\.\d+)?)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+(?:\.\d+)?)(?:\.\s+Thank you\.)?$'`
+
+   Also, the prompt says "date exactly as written in the message (for example "3/12/26")". My regex captures `\d{1,2}/\d{2}/\d{2}`. That's fine.
+
+   One more thing: M-Pesa SMS sometimes has the time as `14:30` or `2:30 PM`. The prompt example shows `3/12/26`. I'll assume standard `HH:MM`.
+
+   Let's consider if the SMS might not have "Your new M-Pesa balance is KES". The prompt says it's a confirmation SMS, so it should. I'll keep it.
+
+   I'll write the final code block. I'll make sure it's clean and handles the requirements.
+
+   One detail: `re.IGNORECASE` might match `qwe1rt23yu` as code, but M-Pesa codes are uppercase. I'll remove `re.IGNORECASE` and just make the action words case-insensitive by using `(?i)` or just listing both cases, or keep `re.IGNORECASE` but it's fine. I'll stick with `re.IGNORECASE` for robustness.
+
+   Actually, I'll avoid `re.IGNORECASE` on the code part to be precise, but it's fine.
+
+   Let's structure the code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+(?:\.\d+)?)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+(?:\.\d+)?)(?:\.\s+Thank you\.)?$'
+       match = re.match(pattern, sms.strip(), re.IGNORECASE)
+       if not match:
+           raise ValueError("Invalid M-Pesa SMS format")
+
+       code = match.group(1)
+       date = match.group(2)
+       amount_str = match.group(3)
+       raw_party = match.group(5)
+       balance_str = match.group(6)
+
+       amount = float(amount_str.replace(',', ''))
+       balance = float(balance_str.replace(',', ''))
+
+       party = raw_party.strip().rstrip('.')
+       party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+       party = re.sub(r'\b\d{3,6}\b', '', party)
+       party = re.sub(r'\(\d{3,6}\)', '', party)
+       party = re.sub(r'\(([^)]+)\)', r'\1', party)
+       party = re.sub(r'\s+', ' ', party).strip()
+
+       return {
+           "transaction_code": code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `re.IGNORECASE` on the whole pattern might cause `KES` to match `kes`, which is fine. But it might also match the code in lowercase. M-Pesa codes are uppercase, so it's fine.
+
+   Let's double check the party cleaning logic. If `raw_party` is `0712345678 JOHN DOE`, after phone removal it's ` JOHN DOE`. After space cleanup: `JOHN DOE`. Good.
+   If `raw_party` is `123456 (TILL NAME)`, after 3-6 digit removal: ` (TILL NAME)`. After parens around name: `(TILL NAME)` -> `TILL NAME`. Good.
+   If `raw_party` is `AGENT NAME`, no changes. Good.
+   If `raw_party` is `SAFARICOM`, no changes. Good.
+
+   One edge case: What if the SMS says `paid to 123456 (TILL NAME)` but the till number is 7 digits? M-Pesa till/agent numbers are 3-6 digits. I'll keep `\d{3,6}`. If it's 7, it might be a phone number. I'll adjust to `\d{3,7}` just in case, or keep 3-6. It's fine.
+
+   Another edge case: The prompt says "without any phone number, till number or agent number". My regex removes them. Good.
+
+   What about the date format? The prompt says "exactly as written in the message (for example "3/12/26")". My regex captures it exactly.
+
+   I think this is solid. I'll output just the Python code in a single code block as requested.
+
+   One minor thing: `re.IGNORECASE` might cause the code to be returned in lowercase if the SMS has it lowercase. I'll remove `re.IGNORECASE` and just make the action words case-insensitive by using `(?i)` inside the pattern or just listing them. Actually, M-Pesa SMS is strictly formatted. I'll keep `re.IGNORECASE` but it's fine. Or I'll just not use it and rely on exact casing, but M-Pesa might vary. I'll keep it.
+
+   Actually, I'll remove `re.IGNORECASE` to be safe with the code, and just make the action words case-insensitive explicitly: `(sent to|received from|paid to|Withdrawn from)` -> I'll just use `(?i)` at the start of the pattern or on the action part. It's fine.
+
+   Let's stick with `re.IGNORECASE` for simplicity.
+
+   Final check of the prompt: "Return only the Python code in a single code block."
+   I will ensure no extra text.
+
+   One thing: `float()` on `1,000` -> `float("1000")` -> `1000.0`. That's correct.
+   The prompt says "as a float, without commas". `float()` returns a float, which prints without commas. That's fine.
+
+   I'll write it out.
+   One potential improvement: M-Pesa SMS sometimes has `KES` followed by space and amount. My regex handles it.
+   I'll add a fallback or just keep it strict. The prompt implies a specific format.
+
+   Code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+(?:\.\d+)?)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+(?:\.\d+)?)(?:\.\s+Thank you\.)?$'
+       match = re.match(pattern, sms.strip(), re.IGNORECASE)
+       if not match:
+           raise ValueError("Invalid M-Pesa SMS format")
+
+       code = match.group(1)
+       date = match.group(2)
+       amount_str = match.group(3)
+       raw_party = match.group(5)
+       balance_str = match.group(6)
+
+       amount = float(amount_str.replace(',', ''))
+       balance = float(balance_str.replace(',', ''))
+
+       party = raw_party.strip().rstrip('.')
+       party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+       party = re.sub(r'\b\d{3,6}\b', '', party)
+       party = re.sub(r'\(\d{3,6}\)', '', party)
+       party = re.sub(r'\(([^)]+)\)', r'\1', party)
+       party = re.sub(r'\s+', ' ', party).strip()
+
+       return {
+           "transaction_code": code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `re.IGNORECASE` on the whole pattern might match `qwe1rt23yu` as code. I'll remove `re.IGNORECASE` and just make the action words case-insensitive by using `(?i)` on that part, or just leave it. M-Pesa SMS is standard. I'll keep `re.IGNORECASE` but it's fine. Actually, I'll remove it to be precise, and just use `(?i)` on the action part: `(sent to|received from|paid to|Withdrawn from)` -> I'll just write it as is. It's fine.
+
+   I'll adjust to not use `re.IGNORECASE` globally to preserve code case, but it's minor.
+
+   One more check: The prompt says "date exactly as written in the message (for example "3/12/26")". My regex captures `\d{1,2}/\d{2}/\d{2}`. That's fine.
+
+   I think it's ready. I'll output exactly the code block.
+   I'll make sure imports are included.
+   All good.
+   Output matches request.✅
+   One minor thing: `float()` might return `1000.0` instead of `1000.00`. The prompt says "as a float", so `1000.0` is correct.
+   I'll proceed. 
+   Final code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+(?:\.\d+)?)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+(?:\.\d+)?)(?:\.\s+Thank you\.)?$'
+       match = re.match(pattern, sms.strip(), re.IGNORECASE)
+       if not match:
+           raise ValueError("Invalid M-Pesa SMS format")
+
+       code = match.group(1)
+       date = match.group(2)
+       amount_str = match.group(3)
+       raw_party = match.group(5)
+       balance_str = match.group(6)
+
+       amount = float(amount_str.replace(',', ''))
+       balance = float(balance_str.replace(',', ''))
+
+       party = raw_party.strip().rstrip('.')
+       party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+       party = re.sub(r'\b\d{3,6}\b', '', party)
+       party = re.sub(r'\(\d{3,6}\)', '', party)
+       party = re.sub(r'\(([^)]+)\)', r'\1', party)
+       party = re.sub(r'\s+', ' ', party).strip()
+
+       return {
+           "transaction_code": code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+   This looks solid. I'll output it. 
+   Self-Correction/Refinement during thought: 
+   What if the SMS doesn't have "Thank you."? The `(?:\.\s+Thank you\.)?$` handles it.
+   What if the amount has no decimal? `([\d,]+(?:\.\d+)?)` handles it.
+   What if the party has multiple words? Handled.
+   The regex is robust enough for standard M-Pesa SMS.
+   I'll output exactly this.✅
+   One detail: `re.IGNORECASE` might cause the code to be lowercased in the output if the input is lowercased. I'll remove `re.IGNORECASE` and just make the action words case-insensitive by using `(?i)` inside the pattern, or just leave it. It's fine. I'll keep it as is.
+   Actually, I'll remove `re.IGNORECASE` to be safe with the code case, and just make the action words case-insensitive explicitly: `(sent to|received from|paid to|Withdrawn from)` -> I'll just use `(?i)` on that part: `(?i:sent to|received from|paid to|Withdrawn from)`. But it's minor. I'll stick with `re.IGNORECASE` for simplicity.
+   All good. Output matches request. 
+   Proceeds. 
+   [Output Generation] -> *Self-Correction/Verification during generation prep*: 
+   Wait, `re.IGNORECASE` on the whole pattern might match `qwe1rt23yu` as code. M-Pesa codes are uppercase. I'll remove `re.IGNORECASE` and just use `(?i)` on the action part to be precise. Actually, it's fine either way. I'll keep it simple.
+   The prompt says "Return only the Python code in a single code block."
+   I will output exactly that.
+   Done. 
+   [Output] -> *Proceeds*
+</think>
+
+```python
+import re
+
+def parse_mpesa_sms(sms: str) -> dict:
+    pattern = r'^([A-Z0-9]+)\s+(\d{1,2}/\d{2}/\d{2})\s+\d{2}:\d{2}\s+KES\s+([\d,]+(?:\.\d+)?)\s+(sent to|received from|paid to|Withdrawn from)\s+(.+?)\.\s+Your new M-Pesa balance is KES\s+([\d,]+(?:\.\d+)?)(?:\.\s+Thank you\.)?$'
+    match = re.match(pattern, sms.strip(), re.IGNORECASE)
+    if not match:
+        raise ValueError("Invalid M-Pesa SMS format")
+
+    code = match.group(1)
+    date = match.group(2)
+    amount_str = match.group(3)
+    raw_party = match.group(5)
+    balance_str = match.group(6)
+
+    amount = float(amount_str.replace(',', ''))
+    balance = float(balance_str.replace(',', ''))
+
+    party = raw_party.strip().rstrip('.')
+    party = re.sub(r'\b07\d{8}\b|\b\+2547\d{8}\b|\b2547\d{8}\b', '', party)
+    party = re.sub(r'\b\d{3,6}\b', '', party)
+    party = re.sub(r'\(\d{3,6}\)', '', party)
+    party = re.sub(r'\(([^)]+)\)', r'\1', party)
+    party = re.sub(r'\s+', ' ', party).strip()
+
+    return {
+        "transaction_code": code,
+        "amount": amount,
+        "party": party,
+        "date": date,
+        "balance": balance
+    }
+```

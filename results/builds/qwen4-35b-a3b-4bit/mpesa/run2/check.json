@@ -1,0 +1,16 @@
+{
+ "runs": false,
+ "passed": 0,
+ "total": 15,
+ "error": "no answer: thinking hit token limit",
+ "checks": [],
+ "model": "qwen4-35b-a3b-4bit",
+ "project": "mpesa",
+ "run": 2,
+ "gen_tokens": 16384,
+ "gen_time_s": 268.8091804168653,
+ "lines_of_code": 0,
+ "finish_reason": "length",
+ "code_sha256": "e3b0c44298fc1c14",
+ "working": false
+}

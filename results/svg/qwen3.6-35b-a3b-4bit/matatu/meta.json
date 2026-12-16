@@ -1,0 +1,19 @@
+{
+ "model": "qwen3.6-35b-a3b-4bit",
+ "prompt": "matatu",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 7742,
+ "total_s": 107.54099320806563,
+ "ttft_s": 0.1663780831731856,
+ "gen_tps": 72.10397796843834,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 850,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 14932,
+ "svg_sha256": "f96c55b66b647813",
+ "raw_sha256": "b5ca079122713e07",
+ "time": "2026-12-09 18:57:41 EAT"
+}

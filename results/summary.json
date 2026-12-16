@@ -1,0 +1,334 @@
+{
+ "qwen3.6-35b-a3b-4bit": {
+  "env": {
+   "chip": "Apple M5 Pro",
+   "ram_gb": 64.0,
+   "macos": "26.6.2 (25G83)",
+   "python": "3.12.13",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.1.dev1008+g9e1accb77",
+   "transformers": "5.26.0",
+   "model_path": "~/.lmstudio/models/lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit",
+   "model_size_gb": 19.03,
+   "sha256_config.json": "a822a9e48b0aafbe",
+   "sha256_model.safetensors.index.json": "0b28df60e33753a1",
+   "model_type": "qwen3_5_moe",
+   "quant": {
+    "bits": 4,
+    "group_size": 64
+   }
+  },
+  "settings": {
+   "temp": 0.0,
+   "speed_max_tokens": 256,
+   "quality_max_tokens": 8192,
+   "runs": 3,
+   "chat_template": "model's own template, add_generation_prompt=True, thinking left on (default)"
+  },
+  "load_s_runs": [
+   2.2678362079896033,
+   1.2470999578945339,
+   1.3268912499770522
+  ],
+  "load_s_median": 1.3268912499770522,
+  "weights_mem_gb": 18.168974168598652,
+  "max_rss_gb": 18.078994750976562,
+  "speed": {
+   "short": {
+    "ttft_s": 0.13965324987657368,
+    "prompt_tps": 639.4801799241303,
+    "gen_tps": 101.69600267578545,
+    "peak_mem_gb": 19.759475,
+    "total_s": 2.659496207954362,
+    "gen_tokens": 256,
+    "prompt_tokens": 89
+   },
+   "long": {
+    "ttft_s": 1.2961062921676785,
+    "prompt_tps": 3068.2320790778103,
+    "gen_tps": 97.22604164194546,
+    "peak_mem_gb": 21.453243898,
+    "total_s": 3.931809750152752,
+    "gen_tokens": 256,
+    "prompt_tokens": 3975
+   }
+  },
+  "speed_runs": {
+   "short": [
+    {
+     "ttft_s": 0.13969212491065264,
+     "total_s": 2.5262008330319077,
+     "prompt_tokens": 89,
+     "prompt_tps": 639.4801799241303,
+     "gen_tokens": 256,
+     "gen_tps": 107.38578978664727,
+     "peak_mem_gb": 19.759425848,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 0.1396068329922855,
+     "total_s": 2.685901625081897,
+     "prompt_tokens": 89,
+     "prompt_tps": 639.6958213777808,
+     "gen_tokens": 256,
+     "gen_tps": 100.6419264461872,
+     "peak_mem_gb": 19.759507768,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 0.13965324987657368,
+     "total_s": 2.659496207954362,
+     "prompt_tokens": 89,
+     "prompt_tps": 639.468119178761,
+     "gen_tokens": 256,
+     "gen_tps": 101.69600267578545,
+     "peak_mem_gb": 19.759475,
+     "finish_reason": "length"
+    }
+   ],
+   "long": [
+    {
+     "ttft_s": 1.292064999928698,
+     "total_s": 3.944188790861517,
+     "prompt_tokens": 3975,
+     "prompt_tps": 3077.9096378029576,
+     "gen_tokens": 256,
+     "gen_tps": 96.62392182548334,
+     "peak_mem_gb": 21.453243898,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 1.2961062921676785,
+     "total_s": 3.931809750152752,
+     "prompt_tokens": 3975,
+     "prompt_tps": 3068.2320790778103,
+     "gen_tokens": 256,
+     "gen_tps": 97.22604164194546,
+     "peak_mem_gb": 21.453243898,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 1.3080471670255065,
+     "total_s": 3.8077117500361055,
+     "prompt_tokens": 3975,
+     "prompt_tps": 3040.2142909983313,
+     "gen_tokens": 256,
+     "gen_tps": 102.52475552637772,
+     "peak_mem_gb": 21.453243898,
+     "finish_reason": "length"
+    }
+   ]
+  },
+  "peak_mem_gb": 21.453243898,
+  "quality": {
+   "math": {
+    "passed": 10,
+    "total": 10,
+    "pct": 100.0
+   },
+   "code": {
+    "passed": 4,
+    "total": 8,
+    "pct": 50.0
+   },
+   "instruction": {
+    "passed": 8,
+    "total": 8,
+    "pct": 100.0
+   },
+   "summary": {
+    "passed": 4,
+    "total": 4,
+    "pct": 100.0
+   },
+   "knowledge": {
+    "passed": 12,
+    "total": 12,
+    "pct": 100.0
+   }
+  },
+  "quality_overall": {
+   "passed": 38,
+   "total": 42,
+   "pct": 90.5
+  },
+  "quality_median_gen_tokens": 906.5,
+  "quality_total_minutes": 16.457726468075997,
+  "quality_truncated": 4,
+  "determinism_check": {
+   "math01": true,
+   "code01": true,
+   "inst01": true,
+   "summ01": true,
+   "know01": true
+  },
+  "started": "2026-12-09 15:59:46 EAT",
+  "finished": "2026-12-09 16:19:25 EAT"
+ },
+ "qwen4-35b-a3b-4bit": {
+  "env": {
+   "chip": "Apple M5 Pro",
+   "ram_gb": 64.0,
+   "macos": "26.6.2 (25G83)",
+   "python": "3.12.13",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.1.dev1008+g9e1accb77",
+   "transformers": "5.26.0",
+   "model_path": "~/.lmstudio/models/mlx-community/Qwen4-35B-A3B-4bit",
+   "model_size_gb": 29.97,
+   "sha256_config.json": "437067504388d446",
+   "sha256_model.safetensors.index.json": "4bad7e8963ea62c6",
+   "model_type": "qwen4_moe",
+   "quant": {
+    "bits": 4,
+    "group_size": 64
+   }
+  },
+  "settings": {
+   "temp": 0.0,
+   "speed_max_tokens": 256,
+   "quality_max_tokens": 8192,
+   "runs": 3,
+   "chat_template": "model's own template, add_generation_prompt=True, thinking left on (default)"
+  },
+  "load_s_runs": [
+   5.8987986671272665,
+   5.510638999985531,
+   5.502321957843378
+  ],
+  "load_s_median": 5.510638999985531,
+  "weights_mem_gb": 29.94978689402342,
+  "max_rss_gb": 16.551849365234375,
+  "speed": {
+   "short": {
+    "ttft_s": 0.1908282081130892,
+    "prompt_tps": 532.0836089207322,
+    "gen_tps": 63.41331389005298,
+    "peak_mem_gb": 32.486554358,
+    "total_s": 4.230800500139594,
+    "gen_tokens": 256,
+    "prompt_tokens": 101
+   },
+   "long": {
+    "ttft_s": 2.8954442921094596,
+    "prompt_tps": 1377.4662653710984,
+    "gen_tps": 56.976586415009336,
+    "peak_mem_gb": 34.31261905,
+    "total_s": 7.391258958959952,
+    "gen_tokens": 256,
+    "prompt_tokens": 3987
+   }
+  },
+  "speed_runs": {
+   "short": [
+    {
+     "ttft_s": 0.18856808287091553,
+     "total_s": 4.156874665990472,
+     "prompt_tokens": 101,
+     "prompt_tps": 538.1138444275358,
+     "gen_tokens": 256,
+     "gen_tps": 64.55991401425801,
+     "peak_mem_gb": 32.486554358,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 0.1908282081130892,
+     "total_s": 4.230800500139594,
+     "prompt_tokens": 101,
+     "prompt_tps": 532.0836089207322,
+     "gen_tokens": 256,
+     "gen_tps": 63.41331389005298,
+     "peak_mem_gb": 32.486537974,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 0.3777437498793006,
+     "total_s": 4.739123750012368,
+     "prompt_tokens": 101,
+     "prompt_tps": 268.1191702826342,
+     "gen_tokens": 256,
+     "gen_tps": 58.737310717759904,
+     "peak_mem_gb": 32.486554358,
+     "finish_reason": "length"
+    }
+   ],
+   "long": [
+    {
+     "ttft_s": 2.8828427500557154,
+     "total_s": 7.350293500116095,
+     "prompt_tokens": 3987,
+     "prompt_tps": 1383.6020684785847,
+     "gen_tokens": 256,
+     "gen_tps": 57.33954959938447,
+     "peak_mem_gb": 34.312610842,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 3.1437617079354823,
+     "total_s": 7.77095029107295,
+     "prompt_tokens": 3987,
+     "prompt_tps": 1268.6293809826807,
+     "gen_tokens": 256,
+     "gen_tps": 55.359275210501195,
+     "peak_mem_gb": 34.31261905,
+     "finish_reason": "length"
+    },
+    {
+     "ttft_s": 2.8954442921094596,
+     "total_s": 7.391258958959952,
+     "prompt_tokens": 3987,
+     "prompt_tps": 1377.4662653710984,
+     "gen_tokens": 256,
+     "gen_tps": 56.976586415009336,
+     "peak_mem_gb": 34.31261905,
+     "finish_reason": "length"
+    }
+   ]
+  },
+  "peak_mem_gb": 34.31261905,
+  "quality": {
+   "math": {
+    "passed": 10,
+    "total": 10,
+    "pct": 100.0
+   },
+   "code": {
+    "passed": 8,
+    "total": 8,
+    "pct": 100.0
+   },
+   "instruction": {
+    "passed": 8,
+    "total": 8,
+    "pct": 100.0
+   },
+   "summary": {
+    "passed": 4,
+    "total": 4,
+    "pct": 100.0
+   },
+   "knowledge": {
+    "passed": 12,
+    "total": 12,
+    "pct": 100.0
+   }
+  },
+  "quality_overall": {
+   "passed": 42,
+   "total": 42,
+   "pct": 100.0
+  },
+  "quality_median_gen_tokens": 110.5,
+  "quality_total_minutes": 2.213673538920314,
+  "quality_truncated": 0,
+  "determinism_check": {
+   "math01": true,
+   "code01": true,
+   "inst01": true,
+   "summ01": true,
+   "know01": true
+  },
+  "started": "2026-12-09 16:20:09 EAT",
+  "finished": "2026-12-09 16:23:28 EAT"
+ }
+}

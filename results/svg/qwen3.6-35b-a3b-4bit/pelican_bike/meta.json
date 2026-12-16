@@ -1,0 +1,19 @@
+{
+ "model": "qwen3.6-35b-a3b-4bit",
+ "prompt": "pelican_bike",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 3974,
+ "total_s": 57.71343349991366,
+ "ttft_s": 0.11916408292017877,
+ "gen_tps": 69.00200485187241,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 1207,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 6971,
+ "svg_sha256": "8599df804f0128c9",
+ "raw_sha256": "c70b24519b3b3ea8",
+ "time": "2026-12-09 18:55:13 EAT"
+}

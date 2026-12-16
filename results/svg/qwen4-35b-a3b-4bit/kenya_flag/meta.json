@@ -1,0 +1,19 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "prompt": "kenya_flag",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 16384,
+ "total_s": 324.08009779197164,
+ "ttft_s": 0.16021758294664323,
+ "gen_tps": 50.58069712308585,
+ "finish_reason": "length",
+ "token_limit_hit": true,
+ "truncated": true,
+ "thinking_chars": 35600,
+ "extraction": "no answer: thinking hit token limit",
+ "svg_bytes": 0,
+ "svg_sha256": "e3b0c44298fc1c14",
+ "raw_sha256": "943d86bb8da53dbc",
+ "time": "2026-12-09 19:08:15 EAT"
+}

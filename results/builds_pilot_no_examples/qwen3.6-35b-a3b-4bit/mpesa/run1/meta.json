@@ -1,0 +1,18 @@
+{
+ "model": "qwen3.6-35b-a3b-4bit",
+ "project": "mpesa",
+ "run": 1,
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 8655,
+ "total_s": 99.9599677498918,
+ "ttft_s": 0.15238458407111466,
+ "gen_tps": 86.71862925252498,
+ "finish_reason": "stop",
+ "truncated": false,
+ "thinking_chars": 24438,
+ "extraction": "last fenced block",
+ "code_sha256": "7dc22935fac4f564",
+ "raw_sha256": "c6262ac7e6aeaac3",
+ "time": "2026-12-09 16:46:19 EAT"
+}

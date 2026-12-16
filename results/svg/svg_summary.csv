@@ -1,0 +1,17 @@
+model,prompt,valid_xml,has_viewbox,renders,time_s,tokens,token_limit_hit,svg_bytes,score,reason
+qwen3.6-35b-a3b-4bit,icon,True,True,True,10.6,932,False,1256,3,"Clearly recognisable flat house with pitched roof, door, one window and chimney. Clean shapes and sensible connections satisfy all required elements."
+qwen3.6-35b-a3b-4bit,kenya_flag,True,True,True,160.7,14747,False,2024,2,"Recognisable Kenyan flag with correct stripe order and crossed spears, but white separators are too thick and the central shield lacks its required red coloring."
+qwen3.6-35b-a3b-4bit,pelican_bike,True,True,True,57.7,3974,False,6971,3,"Recognisable white pelican with long neck and prominent bill pouch, positioned riding a clean bicycle with two wheels, frame, handlebars and pedals."
+qwen3.6-35b-a3b-4bit,bar_chart,True,True,True,41.1,2737,False,3927,3,"Exact title, six correctly ordered months and values, proportional bars, labelled y axis with ticks, and clear, non-overlapping text."
+qwen3.6-35b-a3b-4bit,matatu,False,False,False,107.5,7742,False,14932,0,The image says no drawing was produced because of invalid XML; no matatu is visible.
+qwen3.6-35b-a3b-4bit,badge,True,True,True,40.1,2882,False,3321,2,"Circular badge and coffee cup are clear, but Est. 2026 is not readable, and overlapping lettering compromises the shop name."
+qwen3.6-35b-a3b-4bit,analog_clock,True,True,True,79.0,5569,False,8904,1,"Recognisable clock with a round face and 12 numbers, but the longer minute hand points at 12, showing the wrong time."
+qwen3.6-35b-a3b-4bit,savanna_scene,True,True,True,134.7,9753,False,17767,2,"Recognisable savanna scene with giraffes, acacia, birds and snowy mountain, but the sun is mostly obscured and three distinct hill layers are missing."
+qwen4-35b-a3b-4bit,icon,True,True,True,14.4,598,False,752,3,"Clean, recognisable flat house icon with pitched roof, door, one window and chimney; all parts connect sensibly."
+qwen4-35b-a3b-4bit,kenya_flag,False,False,False,324.1,16384,True,0,0,No drawing was produced.
+qwen4-35b-a3b-4bit,pelican_bike,True,True,True,68.1,3446,False,3456,3,"Clear pelican with large pouched bill, white body and long neck, riding a recognisable bicycle with two wheels, frame, handlebars and pedals."
+qwen4-35b-a3b-4bit,bar_chart,True,True,True,63.4,3170,False,3076,3,"All required elements are correct: exact title, ordered months, displayed values, proportional bar heights, labelled y axis and ticks, with clean, readable text."
+qwen4-35b-a3b-4bit,matatu,False,False,False,346.3,16384,True,0,0,The image says no drawing was produced; no matatu is visible.
+qwen4-35b-a3b-4bit,badge,True,True,True,114.8,5325,False,1507,3,"Clean circular badge with readable KERICHO ROAST and Est. 2026, a clear coffee bean emblem, three colours, and well-separated elements."
+qwen4-35b-a3b-4bit,analog_clock,True,True,True,109.7,5170,False,3303,3,"Clean round clock with all 12 numbers, a longer minute hand pointing at 9, and an hour hand correctly positioned just before 4."
+qwen4-35b-a3b-4bit,savanna_scene,True,True,True,158.7,7514,False,9318,3,"All required elements are clearly present, including a large setting sun, snowy peak, layered hills, flat-topped acacia, differently sized giraffes, birds and grass."

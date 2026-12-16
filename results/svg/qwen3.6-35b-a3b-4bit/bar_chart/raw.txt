@@ -1,0 +1,119 @@
+The user wants a bar chart showing monthly rainfall in Nairobi with specific data points. Let me create a clean, well-structured SVG bar chart with:
+
+- Title: "Monthly rainfall in Nairobi (mm)"
+- 6 vertical bars for Jan through Jun
+- Bar heights proportional to values (Jan 60, Feb 55, Mar 110, Apr 210, May 160, Jun 35)
+- Month names under each bar
+- Values above each bar
+- Labelled y-axis with tick marks
+- viewBox attribute
+- Self-contained SVG (no external dependencies)
+
+Let me plan the layout:
+- viewBox: 0 0 600 450
+- Chart area: x from 80 to 560, y from 50 to 380
+- Y-axis: 0 to 250mm (since max is 210), with tick marks every 50mm
+- Bar width: ~60px, with spacing between bars
+- 6 bars, so each bar gets about 80px of horizontal space
+
+Let me calculate:
+- Chart width: 480px (from x=80 to x=560)
+- 6 bars, each 60px wide, with 20px gaps = 6*60 + 5*20 = 360 + 100 = 460px. That fits.
+- Bar positions: x = 90, 170, 250, 330, 410, 490
+- Y-axis: 0 to 250, with 250 at y=50, 0 at y=380
+- Scale: 330px / 250mm = 1.32 px per mm
+
+Bar heights:
+- Jan 60: 60 * 1.32 = 79.2 → y = 380 - 79.2 = 300.8
+- Feb 55: 55 * 1.32 = 72.6 → y = 380 - 72.6 = 307.4
+- Mar 110: 110 * 1.32 = 145.2 → y = 380 - 145.2 = 234.8
+- Apr 210: 210 * 1.32 = 277.2 → y = 380 - 277.2 = 102.8
+- May 160: 160 * 1.32 = 211.2 → y = 380 - 211.2 = 168.8
+- Jun 35: 35 * 1.32 = 46.2 → y = 380 - 46.2 = 333.8
+
+Y-axis ticks at 0, 50, 100, 150, 200, 250:
+- 0: y = 380
+- 50: y = 380 - 50*1.32 = 380 - 66 = 314
+- 100: y = 380 - 132 = 248
+- 150: y = 380 - 198 = 182
+- 200: y = 380 - 264 = 116
+- 250: y = 380 - 330 = 50
+
+Let me refine the design with nice colors and clean styling.
+</think>
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 460" font-family="Arial, sans-serif">
+  <!-- Background -->
+  <rect width="620" height="460" fill="#fafafa"/>
+
+  <!-- Title -->
+  <text x="310" y="32" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Monthly rainfall in Nairobi (mm)</text>
+
+  <!-- Y-axis -->
+  <line x1="80" y1="50" x2="80" y2="380" stroke="#333" stroke-width="1.5"/>
+
+  <!-- X-axis -->
+  <line x1="80" y1="380" x2="560" y2="380" stroke="#333" stroke-width="1.5"/>
+
+  <!-- Y-axis label -->
+  <text x="25" y="215" text-anchor="middle" font-size="13" fill="#444" transform="rotate(-90, 25, 215)">Rainfall (mm)</text>
+
+  <!-- Y-axis tick marks and labels -->
+  <line x1="75" y1="380" x2="80" y2="380" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="384" text-anchor="end" font-size="11" fill="#555">0</text>
+
+  <line x1="75" y1="314" x2="80" y2="314" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="318" text-anchor="end" font-size="11" fill="#555">50</text>
+
+  <line x1="75" y1="248" x2="80" y2="248" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="252" text-anchor="end" font-size="11" fill="#555">100</text>
+
+  <line x1="75" y1="182" x2="80" y2="182" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="186" text-anchor="end" font-size="11" fill="#555">150</text>
+
+  <line x1="75" y1="116" x2="80" y2="116" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="120" text-anchor="end" font-size="11" fill="#555">200</text>
+
+  <line x1="75" y1="50" x2="80" y2="50" stroke="#333" stroke-width="1.5"/>
+  <text x="70" y="54" text-anchor="end" font-size="11" fill="#555">250</text>
+
+  <!-- Grid lines (light) -->
+  <line x1="80" y1="314" x2="560" y2="314" stroke="#ddd" stroke-width="0.8" stroke-dasharray="4,4"/>
+  <line x1="80" y1="248" x2="560" y2="248" stroke="#ddd" stroke-width="0.8" stroke-dasharray="4,4"/>
+  <line x1="80" y1="182" x2="560" y2="182" stroke="#ddd" stroke-width="0.8" stroke-dasharray="4,4"/>
+  <line x1="80" y1="116" x2="560" y2="116" stroke="#ddd" stroke-width="0.8" stroke-dasharray="4,4"/>
+  <line x1="80" y1="50"  x2="560" y2="50"  stroke="#ddd" stroke-width="0.8" stroke-dasharray="4,4"/>
+
+  <!-- Bars -->
+  <!-- Jan: 60mm -->
+  <rect x="95" y="300.8" width="60" height="79.2" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="125" y="294" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">60</text>
+  <text x="125" y="400" text-anchor="middle" font-size="13" fill="#333">Jan</text>
+
+  <!-- Feb: 55mm -->
+  <rect x="175" y="307.4" width="60" height="72.6" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="205" y="300" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">55</text>
+  <text x="205" y="400" text-anchor="middle" font-size="13" fill="#333">Feb</text>
+
+  <!-- Mar: 110mm -->
+  <rect x="255" y="234.8" width="60" height="145.2" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="285" y="228" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">110</text>
+  <text x="285" y="400" text-anchor="middle" font-size="13" fill="#333">Mar</text>
+
+  <!-- Apr: 210mm -->
+  <rect x="335" y="102.8" width="60" height="277.2" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="365" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">210</text>
+  <text x="365" y="400" text-anchor="middle" font-size="13" fill="#333">Apr</text>
+
+  <!-- May: 160mm -->
+  <rect x="415" y="168.8" width="60" height="211.2" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="445" y="162" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">160</text>
+  <text x="445" y="400" text-anchor="middle" font-size="13" fill="#333">May</text>
+
+  <!-- Jun: 35mm -->
+  <rect x="495" y="333.8" width="60" height="46.2" fill="#4a90d9" rx="2" ry="2"/>
+  <text x="525" y="327" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">35</text>
+  <text x="525" y="400" text-anchor="middle" font-size="13" fill="#333">Jun</text>
+</svg>
+```

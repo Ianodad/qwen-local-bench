@@ -1,0 +1,43 @@
+id,category,pass,gen_tokens,seconds,truncated,detail
+math01,math,1,483,4.83,0,"got 80.0 via Answer: line, expected 80"
+math02,math,1,435,4.33,0,"got 630.0 via Answer: line, expected 630"
+math03,math,1,1199,12.31,0,"got 100.0 via Answer: line, expected 100"
+math04,math,1,785,8.26,0,"got 290.0 via Answer: line, expected 290"
+math05,math,1,1396,14.33,0,"got 20700.0 via Answer: line, expected 20700"
+math06,math,1,1068,10.91,0,"got 7.0 via Answer: line, expected 7"
+math07,math,1,1411,15.01,0,"got 14.0 via Answer: line, expected 14"
+math08,math,1,991,12.13,0,"got 162.0 via Answer: line, expected 162"
+math09,math,1,921,14.27,0,"got 869.0 via Answer: line, expected 869"
+math10,math,1,1245,21.79,0,"got 2.4 via Answer: line, expected 2.4"
+code01,code,0,8192,149.11,1,thinking hit token limit
+code02,code,1,1281,19.77,0,pass
+code03,code,0,8192,125.64,1,thinking hit token limit
+code04,code,1,1998,30.68,0,pass
+code05,code,0,8192,128.25,1,thinking hit token limit
+code06,code,1,2256,35.71,0,pass
+code07,code,1,2429,37.1,0,pass
+code08,code,0,8192,126.96,1,thinking hit token limit
+inst01,instruction,1,453,6.52,0,3 non-empty lines
+inst02,instruction,1,892,13.7,0,lowercase=True
+inst03,instruction,1,609,9.17,0,"parsed {'city': 'Nairobi', 'country': 'Kenya'}"
+inst04,instruction,1,1108,16.71,0,12 words
+inst05,instruction,1,1307,19.58,0,got '[[THE SOLAR POWER REVOLUTION: CLEAN ENERGY FOR A SUSTAINABLE FUTURE]]'
+inst06,instruction,1,624,9.27,0,"items ['Apple', 'Banana', 'Cherry', 'Date']"
+inst07,instruction,1,696,10.42,0,ends 'xports. That is all.'
+inst08,instruction,1,471,7.17,0,got 'sixty-three'
+summ01,summary,1,1360,20.58,0,"38 words, missing []"
+summ02,summary,1,1623,25.14,0,"47 words, missing []"
+summ03,summary,1,1111,16.8,0,"37 words, missing []"
+summ04,summary,1,1352,20.94,0,"39 words, missing []"
+know01,knowledge,1,96,1.36,0,got 'Nairobi'
+know02,knowledge,1,125,1.89,0,got '1963'
+know03,knowledge,1,135,2.29,0,got 'Jomo Kenyatta'
+know04,knowledge,1,195,2.89,0,got 'Mount Kenya'
+know05,knowledge,1,215,3.24,0,got '47'
+know06,knowledge,1,178,2.71,0,got 'Wangari Maathai'
+know07,knowledge,1,231,3.73,0,got 'Mombasa'
+know08,knowledge,1,534,7.95,0,got 'October 20'
+know09,knowledge,1,102,1.63,0,got 'Au'
+know10,knowledge,1,413,6.33,0,got '8'
+know11,knowledge,1,167,2.65,0,got 'Chinua Achebe'
+know12,knowledge,1,222,3.37,0,got 'Pacific Ocean'

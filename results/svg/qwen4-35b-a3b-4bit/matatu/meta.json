@@ -1,0 +1,19 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "prompt": "matatu",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 16384,
+ "total_s": 346.2580732079223,
+ "ttft_s": 0.19732104102149606,
+ "gen_tps": 47.34452560772143,
+ "finish_reason": "length",
+ "token_limit_hit": true,
+ "truncated": true,
+ "thinking_chars": 46237,
+ "extraction": "no answer: thinking hit token limit",
+ "svg_bytes": 0,
+ "svg_sha256": "e3b0c44298fc1c14",
+ "raw_sha256": "f565c7790a2c8484",
+ "time": "2026-12-09 19:16:12 EAT"
+}

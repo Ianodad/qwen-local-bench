@@ -1,0 +1,400 @@
+The user wants a detailed SVG drawing of a Kenyan savanna sunset scene. Let me plan out all the elements:
+
+1. Large setting sun low on the horizon with gradient sky
+2. Mount Kenya as a distant snow-capped peak
+3. At least three layers of hills for depth
+4. Flat-topped acacia tree in the foreground
+5. Two giraffes of different heights near the tree
+6. Flock of birds in the sky
+7. Tufts of grass
+
+I need to create this as a single self-contained SVG with a viewBox attribute. Let me design this carefully with proper layering and depth.
+
+Let me think about the composition:
+- Sky: gradient from deep orange/red at horizon to dark blue/purple at top
+- Sun: large circle low on horizon, glowing
+- Mountains: Mount Kenya in the distance with snow cap
+- Hills: 3+ layers getting darker as they get closer
+- Foreground: acacia tree (flat-topped, umbrella shape), two giraffes, grass tufts
+- Birds: small V-shapes in the sky
+
+Let me build this step by step with good SVG code.
+</think>
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <!-- Sky gradient -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a0533"/>
+      <stop offset="25%" stop-color="#3d1a6e"/>
+      <stop offset="45%" stop-color="#c0392b"/>
+      <stop offset="65%" stop-color="#e67e22"/>
+      <stop offset="80%" stop-color="#f39c12"/>
+      <stop offset="95%" stop-color="#f1c40f"/>
+      <stop offset="100%" stop-color="#fdeaa8"/>
+    </linearGradient>
+
+    <!-- Sun glow -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8e1" stop-opacity="1"/>
+      <stop offset="30%" stop-color="#ffeb3b" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#ff9800" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ff5722" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sun body -->
+    <radialGradient id="sunBody" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fff176"/>
+      <stop offset="100%" stop-color="#ff9800"/>
+    </radialGradient>
+
+    <!-- Mountain gradient -->
+    <linearGradient id="mountGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8d6e63"/>
+      <stop offset="100%" stop-color="#4e342e"/>
+    </linearGradient>
+
+    <!-- Snow cap -->
+    <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0d5c8"/>
+    </linearGradient>
+
+    <!-- Hill gradients for depth -->
+    <linearGradient id="hill1Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d4037"/>
+      <stop offset="100%" stop-color="#3e2723"/>
+    </linearGradient>
+    <linearGradient id="hill2Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e342e"/>
+      <stop offset="100%" stop-color="#2c1810"/>
+    </linearGradient>
+    <linearGradient id="hill3Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3e2723"/>
+      <stop offset="100%" stop-color="#1b0f0a"/>
+    </linearGradient>
+
+    <!-- Ground gradient -->
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1810"/>
+      <stop offset="100%" stop-color="#1a0f08"/>
+    </linearGradient>
+
+    <!-- Acacia tree gradient -->
+    <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3e2723"/>
+      <stop offset="50%" stop-color="#4e342e"/>
+      <stop offset="100%" stop-color="#3e2723"/>
+    </linearGradient>
+
+    <!-- Giraffe gradient -->
+    <linearGradient id="giraffeBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d4a017"/>
+      <stop offset="100%" stop-color="#b8860b"/>
+    </linearGradient>
+
+    <!-- Cloud glow -->
+    <linearGradient id="cloudGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8a65" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ff8a65" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="1200" height="800" fill="url(#skyGrad)"/>
+
+  <!-- Stars (subtle, high in sky) -->
+  <g fill="#ffffff" opacity="0.4">
+    <circle cx="150" cy="40" r="1.5"/>
+    <circle cx="300" cy="70" r="1"/>
+    <circle cx="450" cy="30" r="1.5"/>
+    <circle cx="600" cy="55" r="1"/>
+    <circle cx="750" cy="25" r="1.5"/>
+    <circle cx="900" cy="60" r="1"/>
+    <circle cx="1050" cy="35" r="1.5"/>
+    <circle cx="1150" cy="80" r="1"/>
+    <circle cx="100" cy="100" r="1"/>
+    <circle cx="350" cy="110" r="1.2"/>
+    <circle cx="550" cy="90" r="1"/>
+    <circle cx="800" cy="105" r="1.3"/>
+    <circle cx="1000" cy="95" r="1"/>
+  </g>
+
+  <!-- Distant clouds with sunset glow -->
+  <ellipse cx="200" cy="380" rx="180" ry="25" fill="url(#cloudGlow)"/>
+  <ellipse cx="900" cy="350" rx="200" ry="20" fill="url(#cloudGlow)"/>
+  <ellipse cx="600" cy="400" rx="250" ry="18" fill="url(#cloudGlow)"/>
+
+  <!-- Sun glow (large radial) -->
+  <circle cx="600" cy="480" r="200" fill="url(#sunGlow)"/>
+
+  <!-- Sun body -->
+  <circle cx="600" cy="480" r="70" fill="url(#sunBody)"/>
+
+  <!-- Sun reflection shimmer on ground -->
+  <ellipse cx="600" cy="620" rx="120" ry="15" fill="#ff9800" opacity="0.15"/>
+
+  <!-- Mount Kenya (distant, snow-capped) -->
+  <g>
+    <!-- Main mountain body -->
+    <path d="M 420 420 L 480 340 L 510 310 L 540 290 L 560 280 L 580 275 L 600 272 L 620 275 L 640 280 L 660 290 L 690 310 L 720 340 L 780 420 Z" fill="url(#mountGrad)"/>
+    <!-- Snow cap -->
+    <path d="M 560 280 L 580 275 L 600 272 L 620 275 L 640 280 L 630 295 L 615 288 L 600 285 L 585 288 L 570 295 Z" fill="url(#snowGrad)"/>
+    <!-- Secondary peak -->
+    <path d="M 510 310 L 530 295 L 545 305 L 535 315 Z" fill="url(#snowGrad)" opacity="0.7"/>
+    <!-- Mountain base shadow -->
+    <path d="M 420 420 L 480 340 L 500 360 L 440 420 Z" fill="#3e2723" opacity="0.5"/>
+  </g>
+
+  <!-- Layer 1: Farthest hills (lightest) -->
+  <path d="M 0 480 Q 100 440 200 460 Q 300 430 400 455 Q 500 420 600 445 Q 700 415 800 440 Q 900 425 1000 450 Q 1100 435 1200 460 L 1200 520 L 0 520 Z" fill="url(#hill1Grad)"/>
+
+  <!-- Layer 2: Middle hills -->
+  <path d="M 0 510 Q 80 480 180 500 Q 280 470 380 495 Q 480 465 580 490 Q 680 460 780 485 Q 880 465 980 490 Q 1080 475 1200 500 L 1200 560 L 0 560 Z" fill="url(#hill2Grad)"/>
+
+  <!-- Layer 3: Closer hills -->
+  <path d="M 0 540 Q 120 510 240 530 Q 360 500 480 525 Q 600 495 720 520 Q 840 490 960 515 Q 1080 500 1200 530 L 1200 600 L 0 600 Z" fill="url(#hill3Grad)"/>
+
+  <!-- Ground -->
+  <rect x="0" y="600" width="1200" height="200" fill="url(#groundGrad)"/>
+
+  <!-- Ground texture lines -->
+  <g stroke="#3e2723" stroke-width="1" opacity="0.3">
+    <line x1="50" y1="650" x2="150" y2="650"/>
+    <line x1="300" y1="680" x2="400" y2="680"/>
+    <line x1="700" y1="660" x2="800" y2="660"/>
+    <line x1="950" y1="690" x2="1050" y2="690"/>
+    <line x1="150" y1="720" x2="250" y2="720"/>
+    <line x1="500" y1="740" x2="600" y2="740"/>
+    <line x1="850" y1="710" x2="950" y2="710"/>
+  </g>
+
+  <!-- Small distant trees on hills -->
+  <g fill="#2c1810" opacity="0.6">
+    <!-- Tree 1 -->
+    <rect x="155" y="475" width="3" height="15" fill="#3e2723"/>
+    <ellipse cx="156" cy="472" rx="12" ry="8"/>
+    <!-- Tree 2 -->
+    <rect x="355" y="485" width="2" height="12" fill="#3e2723"/>
+    <ellipse cx="356" cy="482" rx="10" ry="7"/>
+    <!-- Tree 3 -->
+    <rect x="855" y="470" width="3" height="14" fill="#3e2723"/>
+    <ellipse cx="856" cy="467" rx="11" ry="7"/>
+    <!-- Tree 4 -->
+    <rect x="1050" y="480" width="2" height="10" fill="#3e2723"/>
+    <ellipse cx="1051" cy="477" rx="9" ry="6"/>
+  </g>
+
+  <!-- Flock of birds in the sky -->
+  <g fill="#1a0533" opacity="0.7">
+    <!-- Bird 1 -->
+    <path d="M 250 200 Q 255 190 260 195 Q 265 190 270 200 Q 265 193 260 196 Q 255 193 250 200 Z"/>
+    <!-- Bird 2 -->
+    <path d="M 300 180 Q 304 172 308 176 Q 312 172 316 180 Q 312 174 308 177 Q 304 174 300 180 Z"/>
+    <!-- Bird 3 -->
+    <path d="M 340 210 Q 343 203 346 206 Q 349 203 352 210 Q 349 205 346 207 Q 343 205 340 210 Z"/>
+    <!-- Bird 4 -->
+    <path d="M 280 160 Q 285 150 290 155 Q 295 150 300 160 Q 295 153 290 156 Q 285 153 280 160 Z"/>
+    <!-- Bird 5 -->
+    <path d="M 380 175 Q 384 167 388 171 Q 392 167 396 175 Q 392 169 388 172 Q 384 169 380 175 Z"/>
+    <!-- Bird 6 -->
+    <path d="M 420 195 Q 424 187 428 191 Q 432 187 436 195 Q 432 189 428 192 Q 424 189 420 195 Z"/>
+    <!-- Bird 7 -->
+    <path d="M 230 220 Q 234 212 238 216 Q 242 212 246 220 Q 242 214 238 217 Q 234 214 230 220 Z"/>
+    <!-- Bird 8 -->
+    <path d="M 460 165 Q 465 155 470 160 Q 475 155 480 165 Q 475 158 470 161 Q 465 158 460 165 Z"/>
+    <!-- Bird 9 -->
+    <path d="M 310 230 Q 314 222 318 226 Q 322 222 326 230 Q 322 224 318 227 Q 314 224 310 230 Z"/>
+    <!-- Bird 10 -->
+    <path d="M 360 150 Q 365 140 370 145 Q 375 140 380 150 Q 375 143 370 146 Q 365 143 360 150 Z"/>
+  </g>
+
+  <!-- Foreground: Acacia tree (flat-topped, umbrella shape) -->
+  <g>
+    <!-- Tree trunk -->
+    <path d="M 280 750 L 285 620 L 290 600 L 295 600 L 300 620 L 305 750 Z" fill="url(#trunkGrad)"/>
+    <!-- Branches -->
+    <path d="M 290 620 L 260 590 L 258 588 L 262 586 L 290 610 Z" fill="#3e2723"/>
+    <path d="M 295 615 L 330 585 L 332 583 L 328 581 L 298 608 Z" fill="#3e2723"/>
+    <path d="M 288 610 L 250 595 L 248 593 L 252 591 L 286 605 Z" fill="#3e2723"/>
+    <path d="M 298 610 L 340 595 L 342 593 L 338 591 L 296 605 Z" fill="#3e2723"/>
+    <!-- Main canopy (flat-topped umbrella shape) -->
+    <ellipse cx="295" cy="575" rx="120" ry="35" fill="#2d5016"/>
+    <!-- Canopy texture - darker patches -->
+    <ellipse cx="260" cy="570" rx="50" ry="25" fill="#1e3d0e"/>
+    <ellipse cx="340" cy="572" rx="45" ry="22" fill="#1e3d0e"/>
+    <ellipse cx="295" cy="565" rx="60" ry="20" fill="#3a6b1e"/>
+    <!-- Canopy highlights -->
+    <ellipse cx="280" cy="568" rx="30" ry="12" fill="#4a8b2e" opacity="0.5"/>
+    <ellipse cx="320" cy="570" rx="25" ry="10" fill="#4a8b2e" opacity="0.4"/>
+    <!-- Small leaf clusters -->
+    <circle cx="240" cy="575" r="15" fill="#2d5016"/>
+    <circle cx="350" cy="578" r="12" fill="#2d5016"/>
+    <circle cx="270" cy="560" r="18" fill="#3a6b1e"/>
+    <circle cx="330" cy="562" r="16" fill="#3a6b1e"/>
+    <circle cx="300" cy="555" r="20" fill="#4a8b2e"/>
+    <!-- Bark texture lines -->
+    <line x1="288" y1="650" x2="290" y2="700" stroke="#2c1810" stroke-width="1" opacity="0.5"/>
+    <line x1="295" y1="640" x2="297" y2="710" stroke="#2c1810" stroke-width="1" opacity="0.4"/>
+  </g>
+
+  <!-- Giraffe 1 (taller, left) -->
+  <g>
+    <!-- Body -->
+    <ellipse cx="420" cy="680" rx="45" ry="25" fill="url(#giraffeBody)"/>
+    <!-- Spots -->
+    <polygon points="410,675 418,670 422,678 415,682" fill="#8B4513" opacity="0.6"/>
+    <polygon points="425,672 432,668 436,675 428,680" fill="#8B4513" opacity="0.6"/>
+    <polygon points="415,685 422,680 428,688 420,692" fill="#8B4513" opacity="0.6"/>
+    <polygon points="430,685 436,680 440,688 434,692" fill="#8B4513" opacity="0.6"/>
+    <!-- Neck -->
+    <path d="M 445 670 L 455 580 L 460 575 L 465 580 L 455 670 Z" fill="url(#giraffeBody)"/>
+    <!-- Neck spots -->
+    <polygon points="452,620 458,615 462,622 456,628" fill="#8B4513" opacity="0.5"/>
+    <polygon points="455,640 460,635 464,642 458,648" fill="#8B4513" opacity="0.5"/>
+    <polygon points="453,600 458,595 462,602 456,608" fill="#8B4513" opacity="0.5"/>
+    <!-- Head -->
+    <ellipse cx="460" cy="570" rx="18" ry="12" fill="url(#giraffeBody)"/>
+    <!-- Snout -->
+    <ellipse cx="475" cy="572" rx="10" ry="8" fill="#c49a1a"/>
+    <!-- Eye -->
+    <circle cx="468" cy="567" r="2.5" fill="#1a0533"/>
+    <circle cx="468.5" cy="566.5" r="1" fill="#ffffff"/>
+    <!-- Ossicones (horns) -->
+    <line x1="455" y1="560" x2="452" y2="545" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="452" cy="544" r="3" fill="#3e2723"/>
+    <line x1="462" y1="558" x2="460" y2="543" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="460" cy="542" r="3" fill="#3e2723"/>
+    <!-- Ears -->
+    <ellipse cx="450" cy="565" rx="6" ry="4" fill="#b8860b" transform="rotate(-20, 450, 565)"/>
+    <ellipse cx="468" cy="563" rx="5" ry="3" fill="#b8860b" transform="rotate(15, 468, 563)"/>
+    <!-- Legs -->
+    <rect x="400" y="695" width="8" height="55" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="415" y="695" width="8" height="55" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="430" y="695" width="8" height="55" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="445" y="695" width="8" height="55" rx="3" fill="url(#giraffeBody)"/>
+    <!-- Hooves -->
+    <rect x="399" y="745" width="10" height="5" rx="2" fill="#2c1810"/>
+    <rect x="414" y="745" width="10" height="5" rx="2" fill="#2c1810"/>
+    <rect x="429" y="745" width="10" height="5" rx="2" fill="#2c1810"/>
+    <rect x="444" y="745" width="10" height="5" rx="2" fill="#2c1810"/>
+    <!-- Tail -->
+    <path d="M 378 675 Q 365 680 360 695 Q 358 705 362 710" stroke="#b8860b" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M 360 695 Q 355 700 353 710" stroke="#2c1810" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Giraffe 2 (shorter, right) -->
+  <g>
+    <!-- Body -->
+    <ellipse cx="530" cy="700" rx="38" ry="22" fill="url(#giraffeBody)"/>
+    <!-- Spots -->
+    <polygon points="520,695 527,690 531,698 524,702" fill="#8B4513" opacity="0.6"/>
+    <polygon points="535,692 541,688 545,695 538,700" fill="#8B4513" opacity="0.6"/>
+    <polygon points="525,705 531,700 536,708 529,712" fill="#8B4513" opacity="0.6"/>
+    <!-- Neck -->
+    <path d="M 550 690 L 558 620 L 562 615 L 566 620 L 558 690 Z" fill="url(#giraffeBody)"/>
+    <!-- Neck spots -->
+    <polygon points="555,655 560,650 564,657 558,663" fill="#8B4513" opacity="0.5"/>
+    <polygon points="557,670 562,665 566,672 560,678" fill="#8B4513" opacity="0.5"/>
+    <polygon points="556,635 560,630 564,637 558,643" fill="#8B4513" opacity="0.5"/>
+    <!-- Head -->
+    <ellipse cx="562" cy="610" rx="15" ry="10" fill="url(#giraffeBody)"/>
+    <!-- Snout -->
+    <ellipse cx="575" cy="612" rx="8" ry="7" fill="#c49a1a"/>
+    <!-- Eye -->
+    <circle cx="568" cy="607" r="2" fill="#1a0533"/>
+    <circle cx="568.5" cy="606.5" r="0.8" fill="#ffffff"/>
+    <!-- Ossicones -->
+    <line x1="558" y1="602" x2="555" y2="590" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="555" cy="589" r="2.5" fill="#3e2723"/>
+    <line x1="564" y1="600" x2="562" y2="588" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="562" cy="587" r="2.5" fill="#3e2723"/>
+    <!-- Ears -->
+    <ellipse cx="555" cy="605" rx="5" ry="3" fill="#b8860b" transform="rotate(-15, 555, 605)"/>
+    <ellipse cx="568" cy="603" rx="4" ry="3" fill="#b8860b" transform="rotate(10, 568, 603)"/>
+    <!-- Legs -->
+    <rect x="512" y="715" width="7" height="45" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="525" y="715" width="7" height="45" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="538" y="715" width="7" height="45" rx="3" fill="url(#giraffeBody)"/>
+    <rect x="550" y="715" width="7" height="45" rx="3" fill="url(#giraffeBody)"/>
+    <!-- Hooves -->
+    <rect x="511" y="755" width="9" height="4" rx="2" fill="#2c1810"/>
+    <rect x="524" y="755" width="9" height="4" rx="2" fill="#2c1810"/>
+    <rect x="537" y="755" width="9" height="4" rx="2" fill="#2c1810"/>
+    <rect x="549" y="755" width="9" height="4" rx="2" fill="#2c1810"/>
+    <!-- Tail -->
+    <path d="M 495 695 Q 483 700 478 712 Q 476 720 480 725" stroke="#b8860b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M 478 712 Q 473 717 471 725" stroke="#2c1810" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Tufts of grass scattered across foreground -->
+  <g stroke="#4a8b2e" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.8">
+    <!-- Grass tuft 1 -->
+    <path d="M 100 760 Q 95 740 90 730"/>
+    <path d="M 100 760 Q 100 735 105 725"/>
+    <path d="M 100 760 Q 108 740 112 732"/>
+    <!-- Grass tuft 2 -->
+    <path d="M 200 770 Q 195 750 190 742"/>
+    <path d="M 200 770 Q 202 748 208 740"/>
+    <path d="M 200 770 Q 210 752 215 745"/>
+    <!-- Grass tuft 3 -->
+    <path d="M 350 755 Q 345 738 340 730"/>
+    <path d="M 350 755 Q 352 735 358 728"/>
+    <path d="M 350 755 Q 360 740 365 733"/>
+    <!-- Grass tuft 4 -->
+    <path d="M 500 765 Q 495 748 490 740"/>
+    <path d="M 500 765 Q 502 745 508 738"/>
+    <path d="M 500 765 Q 510 750 515 743"/>
+    <!-- Grass tuft 5 -->
+    <path d="M 650 758 Q 645 742 640 735"/>
+    <path d="M 650 758 Q 652 740 658 733"/>
+    <path d="M 650 758 Q 660 745 665 738"/>
+    <!-- Grass tuft 6 -->
+    <path d="M 780 762 Q 775 745 770 738"/>
+    <path d="M 780 762 Q 782 742 788 735"/>
+    <path d="M 780 762 Q 790 748 795 740"/>
+    <!-- Grass tuft 7 -->
+    <path d="M 900 755 Q 895 738 890 730"/>
+    <path d="M 900 755 Q 902 735 908 728"/>
+    <path d="M 900 755 Q 910 740 915 733"/>
+    <!-- Grass tuft 8 -->
+    <path d="M 1050 760 Q 1045 742 1040 735"/>
+    <path d="M 1050 760 Q 1052 740 1058 733"/>
+    <path d="M 1050 760 Q 1060 745 1065 738"/>
+    <!-- Grass tuft 9 -->
+    <path d="M 1150 768 Q 1145 750 1140 742"/>
+    <path d="M 1150 768 Q 1152 748 1158 740"/>
+    <path d="M 1150 768 Q 1160 752 1165 745"/>
+  </g>
+
+  <!-- Additional grass details - shorter blades -->
+  <g stroke="#3a6b1e" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5">
+    <path d="M 150 775 Q 148 765 145 758"/>
+    <path d="M 155 775 Q 156 763 160 756"/>
+    <path d="M 430 770 Q 428 760 425 753"/>
+    <path d="M 435 770 Q 436 758 440 752"/>
+    <path d="M 700 768 Q 698 758 695 752"/>
+    <path d="M 705 768 Q 706 756 710 750"/>
+    <path d="M 980 765 Q 978 755 975 748"/>
+    <path d="M 985 765 Q 986 753 990 747"/>
+  </g>
+
+  <!-- Small rocks on ground -->
+  <ellipse cx="180" cy="770" rx="8" ry="4" fill="#4e342e" opacity="0.6"/>
+  <ellipse cx="450" cy="765" rx="6" ry="3" fill="#4e342e" opacity="0.5"/>
+  <ellipse cx="800" cy="772" rx="10" ry="5" fill="#4e342e" opacity="0.6"/>
+  <ellipse cx="1100" cy="768" rx="7" ry="3" fill="#4e342e" opacity="0.5"/>
+
+  <!-- Subtle foreground shadow under acacia tree -->
+  <ellipse cx="295" cy="755" rx="80" ry="8" fill="#1a0f08" opacity="0.4"/>
+
+  <!-- Subtle foreground shadow under giraffes -->
+  <ellipse cx="430" cy="760" rx="50" ry="6" fill="#1a0f08" opacity="0.3"/>
+  <ellipse cx="530" cy="765" rx="45" ry="5" fill="#1a0f08" opacity="0.3"/>
+
+  <!-- Warm light cast from sun on landscape -->
+  <rect x="0" y="600" width="1200" height="200" fill="#ff9800" opacity="0.05"/>
+</svg>
+```

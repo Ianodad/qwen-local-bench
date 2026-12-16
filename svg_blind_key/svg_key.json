@@ -1,0 +1,34 @@
+{
+ "icon": {
+  "A": "qwen4-35b-a3b-4bit",
+  "B": "qwen3.6-35b-a3b-4bit"
+ },
+ "kenya_flag": {
+  "A": "qwen3.6-35b-a3b-4bit",
+  "B": "qwen4-35b-a3b-4bit"
+ },
+ "pelican_bike": {
+  "A": "qwen4-35b-a3b-4bit",
+  "B": "qwen3.6-35b-a3b-4bit"
+ },
+ "bar_chart": {
+  "A": "qwen3.6-35b-a3b-4bit",
+  "B": "qwen4-35b-a3b-4bit"
+ },
+ "matatu": {
+  "A": "qwen4-35b-a3b-4bit",
+  "B": "qwen3.6-35b-a3b-4bit"
+ },
+ "badge": {
+  "A": "qwen4-35b-a3b-4bit",
+  "B": "qwen3.6-35b-a3b-4bit"
+ },
+ "analog_clock": {
+  "A": "qwen4-35b-a3b-4bit",
+  "B": "qwen3.6-35b-a3b-4bit"
+ },
+ "savanna_scene": {
+  "A": "qwen3.6-35b-a3b-4bit",
+  "B": "qwen4-35b-a3b-4bit"
+ }
+}

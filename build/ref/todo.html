@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Todo</title>
+<style>.completed span { text-decoration: line-through; }</style></head>
+<body>
+<input id="new-todo"><button id="add-btn">Add</button>
+<ul id="todo-list"></ul>
+<script>
+let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+function save(){ localStorage.setItem('todos', JSON.stringify(todos)); }
+function render(){
+  const ul = document.getElementById('todo-list'); ul.innerHTML = '';
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    if (t.done) li.classList.add('completed');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done;
+    cb.onchange = () => { todos[i].done = cb.checked; save(); render(); };
+    const s = document.createElement('span'); s.textContent = t.text;
+    const d = document.createElement('button'); d.textContent = 'Delete';
+    d.onclick = () => { todos.splice(i, 1); save(); render(); };
+    li.append(cb, s, d); ul.append(li);
+  });
+}
+document.getElementById('add-btn').onclick = () => {
+  const inp = document.getElementById('new-todo');
+  if (!inp.value.trim()) return;
+  todos.push({text: inp.value.trim(), done: false}); inp.value = ''; save(); render();
+};
+render();
+</script></body></html>

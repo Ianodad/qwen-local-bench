@@ -1,0 +1,206 @@
+We need an SVG circular badge logo for "Kericho Roast", with the text "KERICHO ROAST" and "Est. 2026", a coffee cup or bean emblem, and at most 3 colors.
+
+Design: circular badge, outer ring with text along the path? Text on a path requires textPath and a path — that's fine, self-contained. Or more simply: place the text horizontally. But a badge usually has curved text. Use textPath with an arc path.
+
+Colors: dark brown (#3E2723), cream (#F5E9D7), and maybe a gold/tan accent (#C89B5A). 3 colors.
+
+Structure:
+- Outer circle in cream fill, dark brown stroke.
+- Inner circle.
+- Curved text "KERICHO ROAST" on the upper arc, "Est. 2026" on the lower arc.
+- Coffee bean emblem in the center, or a coffee cup.
+
+Coffee bean: an ellipse with a curved line through the middle. Or a steaming cup. A bean is easier: an ellipse rotated with an S-curve line.
+
+Let me try writing it:
+
+viewBox="0 0 200 200".
+
+Outer circle r=98, fill cream, stroke dark brown, stroke-width 4.
+Inner circle r=70, stroke dark brown, no fill (or a thin stroke).
+
+Text on path: define an arc path for the upper text. For the upper text, the path should go left to right along the top: an arc from (30,100) to (170,100) passing through the top: M 30 100 A 70 70 0 0 1 170 100 — this is a semicircle of radius 70 passing through the top. Place the text with startOffset 50% and text-anchor middle.
+
+Lower text: the path should go left to right along the bottom, but the text should be readable (not upside down). For the lower text to be readable, the path should go from lower-left to lower-right passing through the bottom, but the text baseline is... actually, for the lower text to be readable, the path should go from lower-left to lower-right passing through the bottom, and the text is drawn on the upper side of the path? Standard trick: use an arc that goes through the bottom from left to right, and the text is drawn on the outside... hmm.
+
+Common approach: for the lower text, use an arc that goes through the bottom from left to right, and the text is drawn on the upper side of the path (baseline on the path, glyphs on the upper side of the path, i.e., facing the center). That would make the text upside down. To make it readable, use an arc that goes through the bottom from right to left? No — the text follows the direction of the path; if the path goes through the bottom from left to right, the glyphs are upright relative to the path direction, and the tops of the glyphs face outward... let me think.
+
+textPath: glyphs are placed along the path, and the "up" direction of the glyph is the left side of the path direction (rotated 90° counterclockwise from the direction of travel). If the path goes through the bottom from left to right (i.e., an arc passing through the bottom, moving rightward), then at the bottom the direction of travel is +x, and the up direction of the glyph is -y (screen up). So the text is readable, and the tops of the glyphs face the center. That's the standard "readable lower text" — yes, like on a coin, the lower text is readable with the tops of the glyphs facing the center.
+
+So: lower path: M 30 100 A 70 70 0 0 0 170 100 (sweep flag 0 goes through the bottom, left to right). Wait, sweep 0 is counterclockwise: from (30,100) counterclockwise to (170,100) passes through the bottom (y=170). Yes.
+
+But the radius: the text should be placed between the outer circle and the inner circle. Use a radius of about 84 for the text path.
+
+Upper path: M 16 100 A 84 84 0 0 1 184 100 (radius 84, passing through the top). Text with startOffset 50%, text-anchor middle.
+
+Lower path: M 16 100 A 84 84 0 0 0 184 100? That's a semicircle of radius 84 passing through the bottom. But "Est. 2026" is short; maybe use a smaller radius, like 78, and adjust.
+
+Actually, to keep the lower text on a smaller arc, use a radius of about 80.
+
+Font: use font-family="Georgia, 'Times New Roman', serif" — system fonts are fine, no external fonts.
+
+Colors:
+- Dark brown: #3B2A20 or #4A2C1A
+- Cream: #F6EDDC
+- Accent gold/caramel: #C68B3F
+
+Emblem: coffee bean. Draw an ellipse rotated 30°, fill dark brown, with a cream S-curve line through the middle. Or a cup. A bean is simpler and looks good.
+
+Bean: <g transform="rotate(-30 100 100)"><ellipse cx=100 cy=100 rx=22 ry=32 fill dark/><path d="M100 68 C 88 84, 112 116, 100 132" stroke cream, no fill, stroke-width 3/></g>. Hmm, the S-curve: from top to bottom of the ellipse, curving. Path: M 100 70 Q 88 100 100 130? That's a single curve. Better: M 100 70 C 90 85, 110 115, 100 130.
+
+Maybe add steam? Keep it simple.
+
+Also, small decorative dots/stars on the sides between the upper and lower text: two small circles or diamonds at the left and right center.
+
+Let me assemble the SVG:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <path id="topArc" d="M 18 100 A 82 82 0 0 1 182 100"/>
+    <path id="bottomArc" d="M 22 100 A 78 78 0 0 0 178 100"/>
+  </defs>
+  <circle cx="100" cy="100" r="97" fill="#F6EDDC" stroke="#3B2A20" stroke-width="4"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#C68B3F" stroke-width="1.5"/>
+  <circle cx="100" cy="100" r="62" fill="none" stroke="#3B2A20" stroke-width="2"/>
+  <text font-family="Georgia, serif" font-size="16" font-weight="bold" letter-spacing="3" fill="#3B2A20">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">KERICHO ROAST</textPath>
+  </text>
+  <text font-family="Georgia, serif" font-size="11" letter-spacing="2" fill="#3B2A20">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">Est. 2026</textPath>
+  </text>
+  ...bean...
+  dots
+</svg>
+```
+
+Note: href works in SVG2; for compatibility, also include xlink:href? Modern browsers support href. For safety, include both: xmlns:xlink and xlink:href. Use both attributes.
+
+Wait: the lower text on the path passing through the bottom from left to right: the glyphs are upright relative to the direction of travel, and the tops of the glyphs face the center? Let me verify: on a path moving in the +x direction at the bottom, the "up" of the glyph is perpendicular... in SVG, glyphs are placed with their baseline along the path, and the top of the glyph is on the left side of the direction of travel? Actually, the y-axis of the glyph coordinate system: the glyph is drawn with its baseline along the path, and the "up" of the glyph is 90° counterclockwise from the direction of travel? Hmm.
+
+Standard result: text on a path curving like a smile (an arc passing through the bottom, left to right) appears with the tops of the glyphs facing away from the center? Let me think about a known example: on a badge, the lower text is usually readable, and the path is drawn right to left through the bottom (i.e., an arc with sweep flag 1 going from lower-right to lower-left?). Hmm.
+
+Let me reason carefully. In SVG textPath, the glyph's baseline is aligned with the tangent of the path, and the glyph's "up" direction (from baseline to top of glyph) is the left normal of the direction of travel? Or the right?
+
+Consider horizontal text on a straight path going in the +x direction: the top of the glyph is in the -y direction (screen up). Direction of travel d = (1,0). Up direction u = (0,-1). u is d rotated 90° counterclockwise (in screen coordinates where y points down, rotating (1,0) 90° counterclockwise gives (0,-1)? In standard math coordinates (y up), rotating (1,0) 90° CCW gives (0,1). In screen coordinates (y down), visually rotating (1,0) 90° CCW gives (0,-1). Yes, u = d rotated 90° CCW (visually).
+
+Now, on the lower arc going from left to right through the bottom: at the bottommost point, the direction of travel is +x (moving rightward). The up of the glyph = (0,-1), pointing toward the center (up on the screen is toward the center at the bottom). So the top of the glyph faces the center, and the text is readable (not upside down) — like the lower text on a coin. Good.
+
+So the lower path: M 22 100 A 78 78 0 0 0 178 100 — sweep flag 0 means counterclockwise. From (22,100) to (178,100): counterclockwise (in screen coordinates, sweep 0 = counterclockwise) passes through the bottom. Yes: sweep-flag 0 draws the arc in the "negative angle" direction, which in SVG's y-down coordinate system is visually counterclockwise... let me verify: SVG's sweep-flag=1 means "positive angle direction", which in SVG's y-down coordinate system is clockwise on screen. So sweep=0 is counterclockwise on screen. From the left point (22,100) counterclockwise on screen: counterclockwise from the leftmost point goes down (toward the bottom). Yes, passes through the bottom. Good.
+
+Upper path: M 18 100 A 82 82 0 0 1 182 100: sweep=1 is clockwise on screen, from the leftmost point clockwise goes up, passing through the top. Good.
+
+Text radius: the upper text is on a path of radius 82, and the glyphs extend outward? The baseline is on the path, and the glyphs extend in the "up" direction, which at the top is away from the center (at the top, the up of the glyph = screen up = away from center). So the text occupies radius 82 to about 82+16. That would exceed the outer circle r=97? 82+16=98 > 97. Hmm. Better to use a smaller radius for the upper text, like 72, so the glyphs extend from 72 to 88, fitting between the inner circle r=62 and the decorative circle r=90.
+
+Lower text: the top of the glyph faces the center, so the glyphs extend from radius r inward to r-11. Use r=84? Then the text occupies 73 to 84. Hmm, inconsistent. Let me set it up like this:
+
+- Outer circle r=97 (stroke 4, so the edge is about 99).
+- Decorative gold circle r=91.
+- Inner circle r=60.
+- Text band between r=60 and r=91.
+
+Upper text: baseline radius 70, font-size 15, glyphs extend 70→85. Good.
+Lower text: baseline radius 84, font-size 12, glyphs extend 84→72. Good, roughly the same band.
+
+Upper path: M 30 100 A 70 70 0 0 1 170 100.
+Lower path: M 16 100 A 84 84 0 0 0 184 100.
+
+Hmm, but the lower text "Est. 2026" is short; on a semicircle of radius 84, with startOffset 50% and text-anchor middle, it's centered at the bottom. No problem.
+
+Actually, for the lower text, maybe use a slightly smaller arc so it doesn't touch the edges: radius 84 is fine.
+
+Bean emblem in the center: within the inner circle r=60. Bean: ellipse rx=20 ry=30 rotated -25°, fill dark brown, with a cream crease curve. Maybe add a small accent: a gold ring around the bean? Keep it to 3 colors.
+
+Add two small gold diamond/dot separators on the left and right between the upper and lower text: small circles at (100±77, 100)? The text band is radius 60-91; place dots at radius about 76, angle 180° and 0°: (24,100) and (176,100)? That might collide with the start of the text. The upper text is centered at the top, the lower text is centered at the bottom; the sides are empty. Place small diamonds at (26,100) and (174,100).
+
+Let me write the final SVG.
+
+Colors:
+- Cream #F7EDD8
+- Dark brown #3A2A1E
+- Caramel #C98A3E
+
+Bean crease: an S-curve. Path inside the rotated group: M 100 72 C 92 84, 108 116, 100 128? The ellipse is cy=100, ry=30, so the top is 70, the bottom is 130. Crease: M 100 72 C 90 86, 110 114, 100 128, stroke cream, width 3, no fill.
+
+Maybe add a subtle highlight? Keep it simple.
+
+Also, maybe add a small "coffee cup" instead? The requirement is a cup or bean — a bean is enough.
+
+Add steam? No.
+
+Final code:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Kericho Roast badge">
+  <defs>
+    <path id="arcTop" d="M 30 100 A 70 70 0 0 1 170 100"/>
+    <path id="arcBottom" d="M 16 100 A 84 84 0 0 0 184 100"/>
+  </defs>
+
+  <circle cx="100" cy="100" r="97" fill="#F7EDD8" stroke="#3A2A1E" stroke-width="4"/>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#C98A3E" stroke-width="1.5"/>
+  <circle cx="100" cy="100" r="60" fill="none" stroke="#3A2A1E" stroke-width="2"/>
+
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="bold" letter-spacing="4" fill="#3A2A1E">
+    <textPath xlink:href="#arcTop" href="#arcTop" startOffset="50%" text-anchor="middle">KERICHO ROAST</textPath>
+  </text>
+
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="12" letter-spacing="2" fill="#3A2A1E">
+    <textPath xlink:href="#arcBottom" href="#arcBottom" startOffset="50%" text-anchor="middle">Est. 2026</textPath>
+  </text>
+
+  <!-- side dots -->
+  <circle cx="26" cy="100" r="2.5" fill="#C98A3E"/>
+  <circle cx="174" cy="100" r="2.5" fill="#C98A3E"/>
+
+  <!-- bean -->
+  <g transform="rotate(-25 100 100)">
+    <ellipse cx="100" cy="100" rx="21" ry="31" fill="#3A2A1E"/>
+    <path d="M 100 71 C 90 85, 110 115, 100 129" fill="none" stroke="#F7EDD8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
+```
+
+Wait: the side dots at (26,100) and (174,100) — radius from center is 74, within the band 60-91. But the upper text path starts at (30,100) — the text is centered at the top, and "KERICHO ROAST" with letter-spacing 4, font-size 15: width is about 13 characters × about 12 = about 150px along the arc; the semicircle length of radius 70 is π×70 ≈ 220. So the text spans about 150/220 of the semicircle, centered at the top, leaving about 35px on each side. The dots at the horizontal center (angle 180/0) are fine.
+
+Hmm, but the dots at (26,100): the inner circle r=60 passes through (40,100)... the dot at x=26 is between the inner circle (r60 → x=40) and the gold circle (r91 → x=9). OK.
+
+Maybe make the bean more interesting: add a small gold ring? No, keep it to 3 colors.
+
+One concern: the lower text "Est. 2026" on the arc of radius 84, with the top of the glyph facing the center: the baseline is on the path of radius 84, and the glyphs extend inward to 84-12=72. Good.
+
+Also, the lower text might look better with a slightly smaller radius, like 82. Well, fine.
+
+Check the letter-spacing attribute on text with textPath — it's allowed.
+
+I think this is good. Return only the SVG in a code block.</think>```svg
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Kericho Roast circular badge">
+  <defs>
+    <path id="arcTop" d="M 30 100 A 70 70 0 0 1 170 100"/>
+    <path id="arcBottom" d="M 16 100 A 84 84 0 0 0 184 100"/>
+  </defs>
+
+  <!-- Badge base -->
+  <circle cx="100" cy="100" r="97" fill="#F7EDD8" stroke="#3A2A1E" stroke-width="4"/>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#C98A3E" stroke-width="1.5"/>
+  <circle cx="100" cy="100" r="60" fill="none" stroke="#3A2A1E" stroke-width="2"/>
+
+  <!-- Curved text -->
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="bold" letter-spacing="4" fill="#3A2A1E">
+    <textPath xlink:href="#arcTop" href="#arcTop" startOffset="50%" text-anchor="middle">KERICHO ROAST</textPath>
+  </text>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="12" letter-spacing="2" fill="#3A2A1E">
+    <textPath xlink:href="#arcBottom" href="#arcBottom" startOffset="50%" text-anchor="middle">Est. 2026</textPath>
+  </text>
+
+  <!-- Side accent dots -->
+  <circle cx="26" cy="100" r="2.5" fill="#C98A3E"/>
+  <circle cx="174" cy="100" r="2.5" fill="#C98A3E"/>
+
+  <!-- Coffee bean emblem -->
+  <g transform="rotate(-25 100 100)">
+    <ellipse cx="100" cy="100" rx="21" ry="31" fill="#3A2A1E"/>
+    <path d="M 100 71 C 90 85, 110 115, 100 129" fill="none" stroke="#F7EDD8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
+```

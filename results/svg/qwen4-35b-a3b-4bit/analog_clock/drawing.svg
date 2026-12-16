@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Analog wall clock showing exactly 3:45">
+  <defs>
+    <radialGradient id="faceGrad" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#f8f8f3"/>
+      <stop offset="100%" stop-color="#e4e4da"/>
+    </radialGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a5a5a"/>
+      <stop offset="50%" stop-color="#2b2b2b"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+
+  <!-- bezel / case -->
+  <circle cx="250" cy="250" r="232" fill="url(#bezel)"/>
+  <circle cx="250" cy="250" r="214" fill="#9a9a92"/>
+
+  <!-- clock face -->
+  <circle cx="250" cy="250" r="200" fill="url(#faceGrad)" stroke="#2b2b2b" stroke-width="4"/>
+
+  <!-- inner minute track ring -->
+  <circle cx="250" cy="250" r="172" fill="none" stroke="#cfcfc6" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="196" fill="none" stroke="#cfcfc6" stroke-width="1.5"/>
+
+  <!-- hour tick marks -->
+  <g stroke="#2b2b2b" stroke-width="7">
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(0 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(30 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(60 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(90 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(120 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(150 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(180 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(210 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(240 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(270 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(300 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(330 250 250)"/>
+  </g>
+
+  <!-- hour numbers -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="bold"
+     fill="#2b2b2b" text-anchor="middle" dominant-baseline="central">
+    <text x="250" y="102">12</text>
+    <text x="324" y="122">1</text>
+    <text x="374" y="176">2</text>
+    <text x="398" y="250">3</text>
+    <text x="374" y="324">4</text>
+    <text x="324" y="378">5</text>
+    <text x="250" y="398">6</text>
+    <text x="176" y="378">7</text>
+    <text x="126" y="324">8</text>
+    <text x="102" y="250">9</text>
+    <text x="126" y="176">10</text>
+    <text x="176" y="122">11</text>
+  </g>
+
+  <!-- MINUTE HAND: 45 minutes -> 270 degrees (pointing at the 9 / "45") -->
+  <g transform="rotate(270 250 250)">
+    <line x1="250" y1="266" x2="250" y2="80" stroke="#1a1a1a" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <!-- HOUR HAND: 3:45 -> 3.75 hours -> 112.5 degrees (a quarter of the way from 3 to 4) -->
+  <g transform="rotate(112.5 250 250)">
+    <line x1="250" y1="266" x2="250" y2="138" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  </g>
+
+  <!-- center hub -->
+  <circle cx="250" cy="250" r="13" fill="#2b2b2b"/>
+  <circle cx="250" cy="250" r="5" fill="#cfcfc6"/>
+</svg>

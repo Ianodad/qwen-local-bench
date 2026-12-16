@@ -1,0 +1,14 @@
+{
+ "svg_bytes": 0,
+ "xml_valid": false,
+ "xml_error": "empty file",
+ "root_is_svg": false,
+ "has_viewbox": false,
+ "viewbox": "",
+ "element_count": 0,
+ "has_script": false,
+ "has_external_ref": false,
+ "has_text": false,
+ "renders": false,
+ "render_error": "no SVG extracted"
+}

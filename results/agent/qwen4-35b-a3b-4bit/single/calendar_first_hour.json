@@ -1,0 +1,100 @@
+{
+ "end": "final",
+ "final": "Booked. The first free slot of at least 1 hour on 2026-12-14 starts at **14:00**, so \"Design review\" is now on your calendar from 14:00 to 15:00.\n\nFor context, here's how the day looked:\n- 09:00\u201310:30 \u2014 Team sync\n- 11:00\u201312:30 \u2014 Client call\n- 12:30\u201313:00 \u2014 free (only 30 min, too short)\n- 13:00\u201314:00 \u2014 Lunch\n- **14:00\u201315:00 \u2014 Design review (newly booked)**\n\nThe earlier gaps at 10:30 and 12:30 were both just 30 minutes, so 14:00 was the first slot that could fit a full hour.",
+ "turns": [
+  {
+   "turn": 1,
+   "prompt_tokens": 1234,
+   "gen_tokens": 46,
+   "total_s": 1.5248267920687795,
+   "finish_reason": "stop",
+   "thinking_chars": 0,
+   "answer": "I'll check your calendar for that date first.<tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-14\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "calendar_list",
+     "args": {
+      "date": "2026-12-14"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"date\": \"2026-12-14\", \"events\": [{\"title\": \"Team sync\", \"start\": \"09:00\", \"end\": \"10:30\"}, {\"title\": \"Client call\", \"start\": \"11:00\", \"end\": \"12:30\"}, {\"title\": \"Lunch\", \"start\": \"13:00\", \"end\": \"14:00\"}]}"
+    }
+   ],
+   "raw": "</think>I'll check your calendar for that date first.<tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-14\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 1391,
+   "gen_tokens": 242,
+   "total_s": 5.040680540958419,
+   "finish_reason": "stop",
+   "thinking_chars": 194,
+   "answer": "Your day has three events, leaving gaps at 10:30\u201311:00 and 12:30\u201313:00, both only 30 minutes. The first gap of at least an hour starts at 14:00.<tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-14\n</parameter>\n<parameter=start>\n14:00\n</parameter>\n<parameter=end>\n15:00\n</parameter>\n<parameter=title>\nDesign review\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "book_slot",
+     "args": {
+      "date": "2026-12-14",
+      "start": "14:00",
+      "end": "15:00",
+      "title": "Design review"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"booking_id\": \"B001\", \"date\": \"2026-12-14\", \"start\": \"14:00\", \"end\": \"15:00\", \"title\": \"Design review\"}"
+    }
+   ],
+   "raw": "Free slots between 09:00 and 17:00: 10:30-11:00 (30 min, too short), 12:30-13:00 (30 min, too short), 14:00-17:00 (3 hours). First free slot of at least 1 hour starts at 14:00. Book 14:00-15:00.</think>Your day has three events, leaving gaps at 10:30\u201311:00 and 12:30\u201313:00, both only 30 minutes. The first gap of at least an hour starts at 14:00.<tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-14\n</parameter>\n<parameter=start>\n14:00\n</parameter>\n<parameter=end>\n15:00\n</parameter>\n<parameter=title>\nDesign review\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 1591,
+   "gen_tokens": 214,
+   "total_s": 4.553873375058174,
+   "finish_reason": "stop",
+   "thinking_chars": 0,
+   "answer": "Booked. The first free slot of at least 1 hour on 2026-12-14 starts at **14:00**, so \"Design review\" is now on your calendar from 14:00 to 15:00.\n\nFor context, here's how the day looked:\n- 09:00\u201310:30 \u2014 Team sync\n- 11:00\u201312:30 \u2014 Client call\n- 12:30\u201313:00 \u2014 free (only 30 min, too short)\n- 13:00\u201314:00 \u2014 Lunch\n- **14:00\u201315:00 \u2014 Design review (newly booked)**\n\nThe earlier gaps at 10:30 and 12:30 were both just 30 minutes, so 14:00 was the first slot that could fit a full hour.",
+   "calls": [],
+   "raw": "</think>Booked. The first free slot of at least 1 hour on 2026-12-14 starts at **14:00**, so \"Design review\" is now on your calendar from 14:00 to 15:00.\n\nFor context, here's how the day looked:\n- 09:00\u201310:30 \u2014 Team sync\n- 11:00\u201312:30 \u2014 Client call\n- 12:30\u201313:00 \u2014 free (only 30 min, too short)\n- 13:00\u201314:00 \u2014 Lunch\n- **14:00\u201315:00 \u2014 Design review (newly booked)**\n\nThe earlier gaps at 10:30 and 12:30 were both just 30 minutes, so 14:00 was the first slot that could fit a full hour."
+  }
+ ],
+ "n_turns": 3,
+ "n_calls": 2,
+ "invalid_calls": 0,
+ "parse_problems": 0,
+ "tools_used": [
+  "book_slot",
+  "calendar_list"
+ ],
+ "gen_tokens": 502,
+ "total_s": 11.119380708085373,
+ "token_limit_hit": false,
+ "id": "calendar_first_hour",
+ "kind": "single",
+ "passed": true,
+ "answer_correct": true,
+ "check_note": "booking 2026-12-14 14:00-15:00 'Design review'; answer must state 14:00",
+ "snapshot": {
+  "files": {
+   "notes/expenses.csv": "date,category,amount\n2026-11-01,food,450\n2026-11-02,transport,200\n2026-11-03,food,1250.50\n2026-11-05,airtime,100\n2026-11-08,food,780\n2026-11-09,transport,350\n2026-11-12,food,320.25\n",
+   "notes/readme.txt": "Personal expense notes for November 2026.\n"
+  },
+  "bookings": [
+   {
+    "date": "2026-12-14",
+    "start": "14:00",
+    "end": "15:00",
+    "title": "Design review"
+   }
+  ]
+ },
+ "right_tools_used": true,
+ "prompt": "Look at my calendar on 2026-12-14. Find the first free slot of at least 1 hour between 09:00 and 17:00, book it with the title 'Design review' (exactly 1 hour long), and tell me the start time.",
+ "model": "qwen4-35b-a3b-4bit",
+ "model_path": "~/.lmstudio/models/mlx-community/Qwen4-35B-A3B-4bit",
+ "harness_sha": "ad66ffd2bd947f09",
+ "wall_s": 11.125670291949064,
+ "max_tokens": 16384,
+ "time": "2026-12-09 19:39:38 EAT"
+}

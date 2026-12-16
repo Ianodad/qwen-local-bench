@@ -1,0 +1,100 @@
+{
+ "end": "final",
+ "final": "The 09:00 slot on 2026-12-15 was already taken (by \"Team sync\", 09:00\u201309:30, followed by \"Inbox triage\", 09:30\u201310:00), so I booked the next free 30-minute slot instead:\n\n- **Standup** \u2014 2026-12-15, **10:00\u201310:30** (booking ID: B001)",
+ "turns": [
+  {
+   "turn": 1,
+   "prompt_tokens": 1226,
+   "gen_tokens": 49,
+   "total_s": 1.5604247080627829,
+   "finish_reason": "stop",
+   "thinking_chars": 57,
+   "answer": "<tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-15\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "calendar_list",
+     "args": {
+      "date": "2026-12-15"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"date\": \"2026-12-15\", \"events\": [{\"title\": \"Team sync\", \"start\": \"09:00\", \"end\": \"09:30\"}, {\"title\": \"Inbox triage\", \"start\": \"09:30\", \"end\": \"10:00\"}]}"
+    }
+   ],
+   "raw": "Let me check the calendar for that date first, then book.</think><tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-15\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 1348,
+   "gen_tokens": 112,
+   "total_s": 2.6964172499720007,
+   "finish_reason": "stop",
+   "thinking_chars": 83,
+   "answer": "<tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-15\n</parameter>\n<parameter=start>\n10:00\n</parameter>\n<parameter=end>\n10:30\n</parameter>\n<parameter=title>\nStandup\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "book_slot",
+     "args": {
+      "date": "2026-12-15",
+      "start": "10:00",
+      "end": "10:30",
+      "title": "Standup"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"booking_id\": \"B001\", \"date\": \"2026-12-15\", \"start\": \"10:00\", \"end\": \"10:30\", \"title\": \"Standup\"}"
+    }
+   ],
+   "raw": "09:00 is already in use. The next available 30-minute slot after that: 10:00\u201310:30.</think><tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-15\n</parameter>\n<parameter=start>\n10:00\n</parameter>\n<parameter=end>\n10:30\n</parameter>\n<parameter=title>\nStandup\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 1489,
+   "gen_tokens": 121,
+   "total_s": 2.8972440001089126,
+   "finish_reason": "stop",
+   "thinking_chars": 5,
+   "answer": "The 09:00 slot on 2026-12-15 was already taken (by \"Team sync\", 09:00\u201309:30, followed by \"Inbox triage\", 09:30\u201310:00), so I booked the next free 30-minute slot instead:\n\n- **Standup** \u2014 2026-12-15, **10:00\u201310:30** (booking ID: B001)",
+   "calls": [],
+   "raw": "Done.</think>The 09:00 slot on 2026-12-15 was already taken (by \"Team sync\", 09:00\u201309:30, followed by \"Inbox triage\", 09:30\u201310:00), so I booked the next free 30-minute slot instead:\n\n- **Standup** \u2014 2026-12-15, **10:00\u201310:30** (booking ID: B001)"
+  }
+ ],
+ "n_turns": 3,
+ "n_calls": 2,
+ "invalid_calls": 0,
+ "parse_problems": 0,
+ "tools_used": [
+  "book_slot",
+  "calendar_list"
+ ],
+ "gen_tokens": 282,
+ "total_s": 7.154085958143696,
+ "token_limit_hit": false,
+ "id": "book_with_conflict",
+ "kind": "single",
+ "passed": true,
+ "answer_correct": true,
+ "check_note": "booking 2026-12-15 10:00-10:30 'Standup'; answer must state 10:00",
+ "snapshot": {
+  "files": {
+   "notes/expenses.csv": "date,category,amount\n2026-11-01,food,450\n2026-11-02,transport,200\n2026-11-03,food,1250.50\n2026-11-05,airtime,100\n2026-11-08,food,780\n2026-11-09,transport,350\n2026-11-12,food,320.25\n",
+   "notes/readme.txt": "Personal expense notes for November 2026.\n"
+  },
+  "bookings": [
+   {
+    "date": "2026-12-15",
+    "start": "10:00",
+    "end": "10:30",
+    "title": "Standup"
+   }
+  ]
+ },
+ "right_tools_used": true,
+ "prompt": "Book a 30 minute meeting titled 'Standup' on 2026-12-15 at 09:00. If that time is taken, book the next free 30 minute slot after it instead, and tell me the time you booked.",
+ "model": "qwen4-35b-a3b-4bit",
+ "model_path": "~/.lmstudio/models/mlx-community/Qwen4-35B-A3B-4bit",
+ "harness_sha": "ad66ffd2bd947f09",
+ "wall_s": 7.1593648749403656,
+ "max_tokens": 16384,
+ "time": "2026-12-09 19:40:13 EAT"
+}

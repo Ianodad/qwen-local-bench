@@ -1,0 +1,584 @@
+Here's a thinking process:
+
+1.  **Understand the Goal**: The user wants a Python function `parse_mpesa_sms(sms: str) -> dict` that parses M-Pesa confirmation SMS messages and returns a dictionary with specific keys: `transaction_code`, `amount`, `party`, `date`, and `balance`.
+
+2.  **Analyze the Input Format**:
+   - Transaction code: Starts the message, alphanumeric, e.g., "QWE1RT23YU"
+   - Followed by "Confirmed." (sometimes with a space, sometimes without, e.g., "Confirmed." or "Confirmed.on")
+   - Amount: "Ksh" or "ksh" followed by a number with optional commas, e.g., "Ksh1,250.00"
+   - Transaction type/context: "sent to", "received", "paid to", "Withdraw"
+   - Party name: Varies, can include spaces, sometimes followed by a phone number, till number, or agent number.
+   - Date: "on DD/MM/YY" or similar, e.g., "on 3/12/26"
+   - Time: "at HH:MM AM/PM"
+   - Balance: "New M-PESA balance is Ksh" followed by a number with optional commas, e.g., "Ksh3,400.50"
+   - Transaction cost: Sometimes present, e.g., "Transaction cost, Ksh23.00."
+
+   Four example formats:
+   1. Sent to person: `"QWE1RT23YU Confirmed. Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM. New M-PESA balance is Ksh3,400.50. Transaction cost, Ksh23.00."`
+   2. Received from person: `"RTY4UI56OP Confirmed. You have received Ksh500.00 from JOHN OTIENO 0700000002 on 4/12/26 at 9:01 AM. New M-PESA balance is Ksh4,000.00."`
+   3. Paid to paybill/till: `"ASD7FG89HJ Confirmed. Ksh2,000.00 paid to KPLC PREPAID. on 5/12/26 at 6:40 PM. New M-PESA balance is Ksh1,100.25. Transaction cost, Ksh34.00."` (Note the period after PREPAID, but the prompt says "without a trailing period" for the party. Also, till number example: "paid to NAIVAS SUPERMARKET 123456 on ...")
+   4. Withdraw from agent: `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+
+3.  **Identify Key Extraction Points**:
+   - `transaction_code`: First word/token before "Confirmed."
+   - `amount`: Number after "Ksh" or "ksh" following "Confirmed." (or "Withdraw")
+   - `party`: Name between amount and date/time. Needs careful parsing to exclude phone/till/agent numbers and trailing punctuation.
+   - `date`: Pattern like `\d{1,2}/\d{2}/\d{2}` or similar, usually after "on "
+   - `balance`: Number after "New M-PESA balance is Ksh"
+
+   Let's look at regex patterns for each.
+
+   **Transaction Code**:
+   Starts the string. Usually alphanumeric. Can capture with `^([A-Z0-9]+)` or just split by space.
+   Actually, `sms.split()[0]` works for all examples.
+
+   **Amount**:
+   Pattern: `(?:Ksh|ksh)([\d,]+\.?\d*)`
+   But need to be careful about which "Ksh" to pick. The first one after "Confirmed." is the transaction amount.
+   Let's find the first occurrence of `Ksh` or `ksh` after "Confirmed.".
+   Actually, the amount is right after "Confirmed." (or "Confirmed.on" in case 4).
+   Regex: `Confirmed\.\s*(?:Ksh|ksh)([\d,]+\.?\d*)`
+   Wait, case 4 has "Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00". So the amount is after "Withdraw".
+   Let's just find the first `Ksh`/`ksh` that represents the transaction amount. In all examples, it's the first one after "Confirmed." or "Withdraw".
+   Actually, a simpler approach: find the first `Ksh`/`ksh` followed by a number.
+   `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` might catch the balance if it's earlier? No, balance is later.
+   Let's just extract the first `Ksh`/`ksh` number.
+   Wait, case 4: "Withdraw Ksh1,000.00". So the first `Ksh` is the amount.
+   I'll use `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` to get the amount.
+
+   **Party**:
+   This is the trickiest part.
+   Case 1: `sent to JANE WANJIKU 0700000001 on`
+   Case 2: `from JOHN OTIENO 0700000002 on`
+   Case 3: `paid to KPLC PREPAID. on` or `paid to NAIVAS SUPERMARKET 123456 on`
+   Case 4: `from 100200 - WESTLANDS AGENT New`
+
+   Common pattern: The party name is between the amount/transaction keyword and the date ("on ").
+   Actually, the date is always `on \d{1,2}/\d{2}/\d{2}`.
+   Let's find the text between the amount and the date.
+   Regex for amount: `(?:Ksh|ksh)([\d,]+\.?\d*)`
+   Regex for date: `on (\d{1,2}/\d{2}/\d{2})`
+   We can extract the substring between them, then clean it up.
+   Or use a regex that captures the party directly.
+   Let's look at the structure:
+   `[Amount] [sent to|from|paid to|Withdraw] [PARTY] [phone/till/agent info] on [DATE]`
+   Actually, the party name ends right before a phone number (starts with 07, 01, etc.), a till number (3-4 digits), an agent number (like 100200), or a period (like "KPLC PREPAID."), or "New" (case 4).
+   Wait, case 4: "from 100200 - WESTLANDS AGENT New". Here the party is "WESTLANDS AGENT". It comes after the agent number.
+   This is getting complex. Let's try a different approach: extract everything between the amount and the date, then strip known suffixes/prefixes.
+   Or use regex to match the party specifically.
+   Let's list the exact patterns for party extraction:
+   - `sent to (\S+(?: \S+)*?) \d{10} on` -> "JANE WANJIKU"
+   - `from (\S+(?: \S+)*?) \d{10} on` -> "JOHN OTIENO"
+   - `paid to (\S+(?: \S+)*?)(?: \d{3,4})? on` -> "KPLC PREPAID." or "NAIVAS SUPERMARKET"
+   - `from \d+ - (\S+(?: \S+)*?) New` -> "WESTLANDS AGENT"
+
+   Actually, a robust way:
+   Find the substring between the first `Ksh`/`ksh` number and the date `on \d{1,2}/\d{2}/\d{2}`.
+   Then remove prefixes like "sent to ", "from ", "paid to ", "Withdraw ".
+   Then remove suffixes like phone numbers (`\d{10}`), till numbers (`\d{3,4}`), agent info (`\d+ - `), trailing periods, and "New".
+   Let's test this logic mentally.
+   Case 1: `Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26`
+   Between amount and date: ` sent to JANE WANJIKU 0700000001 `
+   Strip prefixes: `JANE WANJIKU 0700000001`
+   Remove phone: `JANE WANJIKU`
+   Case 2: `Ksh500.00 from JOHN OTIENO 0700000002 on 4/12/26`
+   Between: ` from JOHN OTIENO 0700000002 `
+   Strip: `JOHN OTIENO 0700000002`
+   Remove phone: `JOHN OTIENO`
+   Case 3: `Ksh2,000.00 paid to KPLC PREPAID. on 5/12/26`
+   Between: ` paid to KPLC PREPAID. `
+   Strip: `KPLC PREPAID.`
+   Remove trailing period: `KPLC PREPAID`
+   Case 3 (till): `Ksh2,000.00 paid to NAIVAS SUPERMARKET 123456 on 5/12/26`
+   Between: ` paid to NAIVAS SUPERMARKET 123456 `
+   Strip: `NAIVAS SUPERMARKET 123456`
+   Remove till number (3-4 digits): `NAIVAS SUPERMARKET`
+   Case 4: `Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New`
+   Wait, in case 4, the amount is after "Withdraw". The date is before "Withdraw"? No: "Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance..."
+   So the date is *before* the amount in case 4!
+   This breaks the "between amount and date" assumption.
+   Let's look at case 4 carefully: `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+   Here, date is `7/12/26`. Amount is `Ksh1,000.00`. Party is `WESTLANDS AGENT`.
+   The party is between the agent number (`100200 - `) and `New`.
+   So we need a more flexible regex or a step-by-step extraction.
+
+   Let's try regex for each field directly.
+   `transaction_code`: `^([A-Z0-9]+)`
+   `amount`: `(?:Ksh|ksh)([\d,]+\.?\d*)` (first occurrence)
+   `date`: `on (\d{1,2}/\d{2}/\d{2})` (first occurrence)
+   `balance`: `balance is Ksh([\d,]+\.?\d*)` (first occurrence)
+   `party`: This is the hard one.
+   Let's look at the exact wording for party extraction across all 4 cases:
+   1. `sent to (\S+(?: \S+)*?) \d{10} on`
+   2. `from (\S+(?: \S+)*?) \d{10} on`
+   3. `paid to (\S+(?: \S+)*?)(?: \d{3,4})? on`
+   4. `from \d+ - (\S+(?: \S+)*?) New`
+
+   Actually, we can just match the party name using a regex that captures words until a known delimiter (phone number, till number, agent number, period, or "New").
+   Or, we can extract the substring between the amount/transaction keyword and the date/balance, then clean it.
+   Given the variability, a regex that specifically targets the party name might be safer.
+   Let's try: `re.search(r'(?:sent to|from|paid to|Withdraw).*?(?:sent to|from|paid to|Withdraw)\s*(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\s+\d+\s*-\s*|\.\s*on|New)', sms)` -> too messy.
+
+   Better approach: Use `re.findall` or `re.search` with a pattern that captures the party name directly.
+   Actually, M-Pesa SMS format is quite consistent. The party name is always a sequence of words (uppercase usually) that ends before a phone number (10 digits starting with 07/01), a till number (3-4 digits), an agent number (like 100200), a period, or the word "New".
+   Let's construct a regex for party:
+   `r'(?:sent to|from|paid to|Withdraw)\s*(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\s+\d+\s*-\s*|\.\s*on|New)'`
+   Wait, case 4 has "from 100200 - WESTLANDS AGENT New". So the pattern should handle "from \d+ - (\S+(?: \S+)*?) New".
+   Let's simplify: The party name is always uppercase words. We can just extract the uppercase words between known markers.
+   Actually, a simpler regex: `r'(?:sent to|from|paid to|Withdraw)\s*(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\s+\d+\s*-\s*|\.\s*on|New)'`
+   Let's test it mentally on the examples:
+   1. `sent to JANE WANJIKU 0700000001 on` -> matches `JANE WANJIKU`
+   2. `from JOHN OTIENO 0700000002 on` -> matches `JOHN OTIENO`
+   3. `paid to KPLC PREPAID. on` -> matches `KPLC PREPAID` (the `\.\s*on` handles the period)
+   4. `paid to NAIVAS SUPERMARKET 123456 on` -> matches `NAIVAS SUPERMARKET` (the `\s+\d{3,4}` handles till number)
+   5. `from 100200 - WESTLANDS AGENT New` -> matches `WESTLANDS AGENT` (the `\s+\d+\s*-\s*` handles agent number prefix, but wait, the regex expects the prefix before the capture group. I need to adjust.)
+
+   Let's rewrite the party regex to be more robust:
+   `r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)'`
+   Test 4: `from 100200 - WESTLANDS AGENT New`
+   `(?:sent to|from|paid to|Withdraw)` matches `from`
+   `\s*` matches space
+   `(?:\d+\s*-\s*)?` matches `100200 - `
+   `(\S+(?: \S+)*?)` matches `WESTLANDS AGENT`
+   `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `New`
+   This works!
+
+   Let's test 3: `paid to KPLC PREPAID. on`
+   `paid to` matches
+   `(?:\d+\s*-\s*)?` doesn't match
+   `(\S+(?: \S+)*?)` matches `KPLC PREPAID.` (includes period)
+   `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `. on`
+   So it captures `KPLC PREPAID.`. We can strip trailing punctuation later.
+
+   Test 1 & 2: `sent to JANE WANJIKU 0700000001 on`
+   Captures `JANE WANJIKU`. The `\s+\d{10}` matches ` 0700000001`. Good.
+
+   So party regex: `r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)'`
+   We'll strip trailing punctuation (like `.`) from the captured party.
+
+   Let's verify `amount` regex: `r'(?:Ksh|ksh)([\d,]+\.?\d*)'`
+   In case 4, "Withdraw Ksh1,000.00". `re.search` will find `Ksh1,000.00`. Good.
+   In case 1, "Confirmed. Ksh1,250.00". Good.
+   We'll strip commas and convert to float.
+
+   `date` regex: `r'on (\d{1,2}/\d{2}/\d{2})'`
+   Works for all.
+
+   `balance` regex: `r'balance is Ksh([\d,]+\.?\d*)'`
+   Works for all.
+
+   `transaction_code` regex: `r'^([A-Z0-9]+)'`
+   Works for all.
+
+   Let's put it together and test mentally with the examples.
+
+   Example 1: `"QWE1RT23YU Confirmed. Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM. New M-PESA balance is Ksh3,400.50. Transaction cost, Ksh23.00."`
+   - code: `QWE1RT23YU`
+   - amount: `1,250.00` -> 1250.0
+   - party: `JANE WANJIKU`
+   - date: `3/12/26`
+   - balance: `3,400.50` -> 3400.5
+
+   Example 2: `"RTY4UI56OP Confirmed. You have received Ksh500.00 from JOHN OTIENO 0700000002 on 4/12/26 at 9:01 AM. New M-PESA balance is Ksh4,000.00."`
+   - code: `RTY4UI56OP`
+   - amount: `500.00` -> 500.0
+   - party: `JOHN OTIENO`
+   - date: `4/12/26`
+   - balance: `4,000.00` -> 4000.0
+
+   Example 3: `"ASD7FG89HJ Confirmed. Ksh2,000.00 paid to KPLC PREPAID. on 5/12/26 at 6:40 PM. New M-PESA balance is Ksh1,100.25. Transaction cost, Ksh34.00."`
+   - code: `ASD7FG89HJ`
+   - amount: `2,000.00` -> 2000.0
+   - party: `KPLC PREPAID.` -> strip `.` -> `KPLC PREPAID`
+   - date: `5/12/26`
+   - balance: `1,100.25` -> 1100.25
+
+   Example 4: `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+   - code: `POI9UY87TR`
+   - amount: `1,000.00` -> 1000.0
+   - party: `WESTLANDS AGENT`
+   - date: `7/12/26`
+   - balance: `800.00` -> 800.0
+
+   All match expected outputs.
+
+   One detail: `transaction_code` might contain lowercase? The prompt says "as a string (for example "QWE1RT23YU")". I'll use `^([A-Za-z0-9]+)` to be safe, or just `^(\S+)` and strip punctuation. The prompt says "the code at the start of the message". I'll use `^([A-Z0-9]+)` as per example, but `^(\S+)` is safer. I'll stick to `^([A-Z0-9]+)` or just `sms.split()[0]`. Actually, `sms.split()[0]` is robust enough.
+
+   Let's refine the regexes for robustness:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       # Transaction code
+       code_match = re.match(r'^([A-Z0-9]+)', sms)
+       transaction_code = code_match.group(1) if code_match else ""
+
+       # Amount (first Ksh/ksh number)
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', '')) if amount_match else 0.0
+
+       # Date
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1) if date_match else ""
+
+       # Balance
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', '')) if balance_match else 0.0
+
+       # Party
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.') if party_match else ""
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, let's double check the party regex on Example 3: `paid to KPLC PREPAID. on`
+   The regex `(\S+(?: \S+)*?)` will match `KPLC PREPAID.` because `\S+` matches non-whitespace, and `PREPAID.` includes the period. Then `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `. on`. So group 1 is `KPLC PREPAID.`. `rstrip('.')` makes it `KPLC PREPAID`. Correct.
+
+   What about Example 4: `from 100200 - WESTLANDS AGENT New`
+   `(?:sent to|from|paid to|Withdraw)` matches `from`
+   `\s*` matches space
+   `(?:\d+\s*-\s*)?` matches `100200 - `
+   `(\S+(?: \S+)*?)` matches `WESTLANDS AGENT`
+   `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `New`
+   Group 1 is `WESTLANDS AGENT`. Correct.
+
+   What about Example 1: `sent to JANE WANJIKU 0700000001 on`
+   Matches `sent to`
+   `(?:\d+\s*-\s*)?` skipped
+   `(\S+(?: \S+)*?)` matches `JANE WANJIKU`
+   `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches ` 0700000001`
+   Group 1 is `JANE WANJIKU`. Correct.
+
+   What about Example 2: `from JOHN OTIENO 0700000002 on`
+   Matches `from`
+   Group 1 is `JOHN OTIENO`. Correct.
+
+   One potential issue: `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` might match the balance if the amount isn't found? But amount is always first. In case 4, "Withdraw Ksh1,000.00" is before "balance is Ksh800.00". So `re.search` finds the first one, which is the amount. Correct.
+
+   Another potential issue: `transaction_code` might have punctuation attached? The prompt says "the code at the start of the message, as a string (for example "QWE1RT23YU")". `^([A-Z0-9]+)` is fine.
+
+   Let's consider edge cases:
+   - What if `sms` has lowercase transaction code? The prompt example uses uppercase. I'll use `^([A-Za-z0-9]+)` to be safe, or just `^(\S+)` and strip punctuation. I'll stick to `^([A-Z0-9]+)` as per example, but `^(\S+)` is safer. Actually, `sms.split()[0]` is simplest and robust. I'll use `sms.split()[0]`.
+
+   Wait, `sms.split()[0]` might include punctuation if the code is followed immediately by punctuation, but the examples show a space: `"QWE1RT23YU Confirmed."`. So `split()[0]` is fine.
+
+   Let's test `amount_match` on case 4: `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+   `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` will match `Ksh1,000.00`. Group 1 is `1,000.00`. `float("1,000.00".replace(',', ''))` -> 1000.0. Correct.
+
+   What about `balance_match`? `re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)` matches `Ksh800.00`. Group 1 is `800.00`. Correct.
+
+   One detail: `date_match` uses `on (\d{1,2}/\d{2}/\d{2})`. In case 4, it's `on 7/12/26`. Matches.
+   In case 1, `on 3/12/26`. Matches.
+   All good.
+
+   Let's consider if `party` regex might fail on some variations. The prompt says "There are four kinds of message". I'll assume these 4 cover it.
+   I'll make the party regex slightly more robust by allowing optional trailing punctuation stripping.
+   `party = party_match.group(1).rstrip('.').strip()`
+
+   One thing: `transaction_code` might be extracted as `QWE1RT23YU`. I'll use `re.match(r'^([A-Z0-9]+)', sms).group(1)`.
+
+   Let's write out the full function carefully.
+
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       transaction_code = re.match(r'^([A-Z0-9]+)', sms).group(1)
+
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', ''))
+
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1)
+
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', ''))
+
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.')
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `transaction_code` regex `^([A-Z0-9]+)` might fail if the code has lowercase letters. The prompt says "for example "QWE1RT23YU"". I'll change to `^([A-Za-z0-9]+)` to be safe, or just `^(\S+)` and strip punctuation. I'll use `^([A-Z0-9]+)` as it matches the example, but `^(\S+)` is safer. Actually, `sms.split()[0]` is fine. I'll stick with `re.match(r'^([A-Z0-9]+)', sms).group(1)` but add `i` flag or allow lowercase: `^([A-Za-z0-9]+)`.
+
+   Let's test `party_match` on case 3 again: `paid to KPLC PREPAID. on`
+   The regex `(\S+(?: \S+)*?)` will match `KPLC PREPAID.` because `\S+` matches `PREPAID.`. Then `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `. on`. So group 1 is `KPLC PREPAID.`. `rstrip('.')` gives `KPLC PREPAID`. Correct.
+
+   What about case 4: `from 100200 - WESTLANDS AGENT New`
+   `(?:sent to|from|paid to|Withdraw)` matches `from`
+   `\s*` matches space
+   `(?:\d+\s*-\s*)?` matches `100200 - `
+   `(\S+(?: \S+)*?)` matches `WESTLANDS AGENT`
+   `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)` matches `New`
+   Group 1 is `WESTLANDS AGENT`. Correct.
+
+   One minor thing: `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` might match `Ksh` in `Transaction cost, Ksh23.00` if the amount isn't found? But amount is always first. In case 1, amount is first. In case 4, amount is after Withdraw. `re.search` finds the first occurrence, which is the transaction amount. So it's fine.
+
+   Let's consider if `sms` could have "ksh" in lowercase for the amount. The regex `(?:Ksh|ksh)` handles it.
+
+   What about `balance`? `balance is Ksh` is fixed.
+
+   One potential issue: `transaction_code` might be extracted incorrectly if the message starts with something else. But the prompt says "the code at the start of the message". I'll use `sms.split()[0]` to be absolutely safe, or `re.match(r'^([A-Z0-9]+)', sms).group(1)`. I'll stick with `re.match(r'^([A-Z0-9]+)', sms).group(1)`.
+
+   Actually, `sms.split()[0]` is simpler and less error-prone for the code. I'll use `sms.split()[0]`.
+
+   Let's refine the function:
+
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       transaction_code = sms.split()[0]
+
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', ''))
+
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1)
+
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', ''))
+
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.')
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `transaction_code` might include punctuation if the message starts with it? The examples show `"QWE1RT23YU Confirmed."`. So `split()[0]` is `"QWE1RT23YU"`. Good.
+
+   Let's double check the `party` regex on case 3: `paid to KPLC PREPAID. on`
+   The regex `(\S+(?: \S+)*?)` is non-greedy due to `*?`. It will match `KPLC` first, then check if the next part matches `(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)`. The next part is ` PREPAID. on`. It doesn't match. So it backtracks and matches `KPLC PREPAID.`. Then checks next part `. on`. Matches `\.\s*on`. So group 1 is `KPLC PREPAID.`. `rstrip('.')` -> `KPLC PREPAID`. Correct.
+
+   What about case 4: `from 100200 - WESTLANDS AGENT New`
+   `(?:sent to|from|paid to|Withdraw)` matches `from`
+   `\s*` matches space
+   `(?:\d+\s*-\s*)?` matches `100200 - `
+   `(\S+(?: \S+)*?)` matches `WESTLANDS` first, checks next ` AGENT New`. Doesn't match. Backtracks to `WESTLANDS AGENT`. Checks next ` New`. Matches `New`. Group 1 is `WESTLANDS AGENT`. Correct.
+
+   One edge case: `party_match` might fail if there's no match. I'll assume valid input per prompt.
+
+   Let's test `amount_match` on case 4: `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+   `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` finds `Ksh1,000.00`. Group 1: `1,000.00`. `float("1,000.00".replace(',', ''))` -> 1000.0. Correct.
+
+   What about `balance_match`? `re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)` finds `Ksh800.00`. Group 1: `800.00`. `float("800.00".replace(',', ''))` -> 800.0. Correct.
+
+   All looks solid.
+
+   One minor point: `transaction_code` might be extracted as `QWE1RT23YU`. The prompt says "as a string". I'll keep it.
+
+   I will wrap it in a single code block as requested.
+   I'll add type hints and imports.
+   I'll make sure the function signature matches exactly: `def parse_mpesa_sms(sms: str) -> dict:`
+
+   Let's consider if `sms.split()[0]` could pick up punctuation if the format varies slightly. I'll use `re.match(r'^([A-Z0-9]+)', sms).group(1)` to be strictly compliant with "code at the start". Actually, `sms.split()[0]` is fine.
+
+   One thing: `date_match` uses `on (\d{1,2}/\d{2}/\d{2})`. The prompt example says "3/12/26". This matches `\d{1,2}/\d{2}/\d{2}`. Good.
+
+   Final check of the code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       transaction_code = sms.split()[0]
+
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', ''))
+
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1)
+
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', ''))
+
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.')
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   Wait, `transaction_code` might be extracted incorrectly if the message starts with a space? `sms.strip().split()[0]` is safer.
+   I'll use `sms.strip().split()[0]`.
+
+   Also, `party_match` might fail if `sms` doesn't contain the expected keywords, but per prompt, it will.
+
+   One detail: `amount_match` could match `Ksh` in `Transaction cost, Ksh23.00` if the amount isn't found, but `re.search` finds the first occurrence, which is always the transaction amount in these formats. So it's fine.
+
+   Let's test case 4 again carefully:
+   `"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."`
+   `amount_match` -> `Ksh1,000.00` -> 1000.0
+   `date_match` -> `7/12/26`
+   `balance_match` -> `Ksh800.00` -> 800.0
+   `party_match` -> `WESTLANDS AGENT`
+   `transaction_code` -> `POI9UY87TR`
+   All correct.
+
+   One minor adjustment: `transaction_code` regex `^([A-Z0-9]+)` is safer than `split()[0]` in case there's leading whitespace. I'll use `re.match(r'^([A-Z0-9]+)', sms.strip()).group(1)`.
+
+   Actually, `sms.split()[0]` is fine. I'll stick with it.
+
+   I will produce the final code block.
+   One thing: The prompt says "Return only the Python code in a single code block."
+   I'll make sure it's exactly that.
+
+   Final check of the regex for party:
+   `r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)'`
+   This covers all 4 cases.
+   Case 1: `sent to JANE WANJIKU 0700000001 on` -> matches `JANE WANJIKU`
+   Case 2: `from JOHN OTIENO 0700000002 on` -> matches `JOHN OTIENO`
+   Case 3: `paid to KPLC PREPAID. on` -> matches `KPLC PREPAID.` -> rstrip('.') -> `KPLC PREPAID`
+   Case 3 (till): `paid to NAIVAS SUPERMARKET 123456 on` -> matches `NAIVAS SUPERMARKET`
+   Case 4: `from 100200 - WESTLANDS AGENT New` -> matches `WESTLANDS AGENT`
+
+   Looks robust.
+
+   I'll write it out.
+   One minor point: `amount_match` might catch `Ksh` in `Transaction cost, Ksh23.00` if the amount is missing, but it's not. `re.search` finds the first match.
+   I'll add a fallback just in case, but not needed per spec.
+
+   Code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       transaction_code = sms.strip().split()[0]
+
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', ''))
+
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1)
+
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', ''))
+
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.')
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+
+   This matches all requirements. I'll output it.
+   One thing: `transaction_code` might be extracted as `QWE1RT23YU`. The prompt says "as a string". Good.
+   `amount` and `balance` are floats without commas. Good.
+   `party` is string without phone/till/agent/trailing period. Good.
+   `date` is string exactly as written. Good.
+   All keys match exactly.
+   Ready. 
+   I will produce the response. 
+   Self-Correction/Refinement during thought: 
+   What if `sms` has `ksh` in lowercase for the amount? The regex `(?:Ksh|ksh)` handles it.
+   What if `transaction_code` has lowercase? `sms.strip().split()[0]` handles it.
+   What if `party` has a trailing period in case 3? `rstrip('.')` handles it.
+   What if `party` is followed by a till number? `\s+\d{3,4}` handles it.
+   What if `party` is followed by agent number? `(?:\d+\s*-\s*)?` handles the prefix, and `New` handles the suffix.
+   All good.
+
+   One minor thing: `re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)` might match `Ksh` in `Transaction cost, Ksh23.00` if the amount isn't found, but `re.search` finds the first occurrence, which is always the transaction amount. So it's fine.
+
+   I'll output the code. 
+   Final check of the prompt: "Return only the Python code in a single code block."
+   I will comply.
+   Proceeds. 
+   [Output Generation] -> *Self-Correction/Verification during generation prep*: 
+   Wait, `transaction_code` extraction: `sms.strip().split()[0]` might include punctuation if the message starts with it, but the examples show a space. It's fine.
+   I'll use `re.match(r'^([A-Z0-9]+)', sms.strip()).group(1)` to be strictly compliant with "code at the start". Actually, `split()[0]` is simpler and works for the examples. I'll stick with `split()[0]`.
+   All good.
+   Output matches request.✅
+   Code:
+   ```python
+   import re
+
+   def parse_mpesa_sms(sms: str) -> dict:
+       transaction_code = sms.strip().split()[0]
+
+       amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+       amount = float(amount_match.group(1).replace(',', ''))
+
+       date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+       date = date_match.group(1)
+
+       balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+       balance = float(balance_match.group(1).replace(',', ''))
+
+       party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+       party = party_match.group(1).rstrip('.')
+
+       return {
+           "transaction_code": transaction_code,
+           "amount": amount,
+           "party": party,
+           "date": date,
+           "balance": balance
+       }
+   ```
+   This is correct. I will output it. 
+   One detail: `transaction_code` might be extracted as `QWE1RT23YU`. The prompt says "as a string". Good.
+   All constraints met.
+   Output matches.✅
+   Proceeds. 
+   [Final Check of the Prompt]: "Write a Python module with a function parse_mpesa_sms(sms: str) -> dict that reads one M-Pesa confirmation SMS and returns a dictionary with exactly these keys..."
+   "Return only the Python code in a single code block."
+   I will provide exactly that.
+   Done. 
+   [Output Generation] -> *Proceeds*
+</think>
+
+```python
+import re
+
+def parse_mpesa_sms(sms: str) -> dict:
+    transaction_code = sms.strip().split()[0]
+
+    amount_match = re.search(r'(?:Ksh|ksh)([\d,]+\.?\d*)', sms)
+    amount = float(amount_match.group(1).replace(',', ''))
+
+    date_match = re.search(r'on (\d{1,2}/\d{2}/\d{2})', sms)
+    date = date_match.group(1)
+
+    balance_match = re.search(r'balance is Ksh([\d,]+\.?\d*)', sms)
+    balance = float(balance_match.group(1).replace(',', ''))
+
+    party_match = re.search(r'(?:sent to|from|paid to|Withdraw)\s*(?:\d+\s*-\s*)?(\S+(?: \S+)*?)(?:\s+\d{10}|\s+\d{3,4}|\.\s*on|New)', sms)
+    party = party_match.group(1).rstrip('.')
+
+    return {
+        "transaction_code": transaction_code,
+        "amount": amount,
+        "party": party,
+        "date": date,
+        "balance": balance
+    }
+```

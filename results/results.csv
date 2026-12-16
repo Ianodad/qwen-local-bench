@@ -1,0 +1,37 @@
+model,metric,value,unit
+qwen3.6-35b-a3b-4bit,load_time_median,1.327,s
+qwen3.6-35b-a3b-4bit,weights_memory,18.169,GB
+qwen3.6-35b-a3b-4bit,peak_memory,21.453,GB
+qwen3.6-35b-a3b-4bit,short_prompt_tokens,89,tokens
+qwen3.6-35b-a3b-4bit,short_prompt_tps,639.48,tok/s
+qwen3.6-35b-a3b-4bit,short_gen_tps,101.696,tok/s
+qwen3.6-35b-a3b-4bit,short_ttft,0.14,s
+qwen3.6-35b-a3b-4bit,long_prompt_tokens,3975,tokens
+qwen3.6-35b-a3b-4bit,long_prompt_tps,3068.232,tok/s
+qwen3.6-35b-a3b-4bit,long_gen_tps,97.226,tok/s
+qwen3.6-35b-a3b-4bit,long_ttft,1.296,s
+qwen3.6-35b-a3b-4bit,quality_math,100.0,% (10/10)
+qwen3.6-35b-a3b-4bit,quality_code,50.0,% (4/8)
+qwen3.6-35b-a3b-4bit,quality_instruction,100.0,% (8/8)
+qwen3.6-35b-a3b-4bit,quality_summary,100.0,% (4/4)
+qwen3.6-35b-a3b-4bit,quality_knowledge,100.0,% (12/12)
+qwen3.6-35b-a3b-4bit,quality_overall,90.5,% (38/42)
+qwen3.6-35b-a3b-4bit,quality_median_gen_tokens,906.5,tokens
+qwen4-35b-a3b-4bit,load_time_median,5.511,s
+qwen4-35b-a3b-4bit,weights_memory,29.95,GB
+qwen4-35b-a3b-4bit,peak_memory,34.313,GB
+qwen4-35b-a3b-4bit,short_prompt_tokens,101,tokens
+qwen4-35b-a3b-4bit,short_prompt_tps,532.084,tok/s
+qwen4-35b-a3b-4bit,short_gen_tps,63.413,tok/s
+qwen4-35b-a3b-4bit,short_ttft,0.191,s
+qwen4-35b-a3b-4bit,long_prompt_tokens,3987,tokens
+qwen4-35b-a3b-4bit,long_prompt_tps,1377.466,tok/s
+qwen4-35b-a3b-4bit,long_gen_tps,56.977,tok/s
+qwen4-35b-a3b-4bit,long_ttft,2.895,s
+qwen4-35b-a3b-4bit,quality_math,100.0,% (10/10)
+qwen4-35b-a3b-4bit,quality_code,100.0,% (8/8)
+qwen4-35b-a3b-4bit,quality_instruction,100.0,% (8/8)
+qwen4-35b-a3b-4bit,quality_summary,100.0,% (4/4)
+qwen4-35b-a3b-4bit,quality_knowledge,100.0,% (12/12)
+qwen4-35b-a3b-4bit,quality_overall,100.0,% (42/42)
+qwen4-35b-a3b-4bit,quality_median_gen_tokens,110.5,tokens

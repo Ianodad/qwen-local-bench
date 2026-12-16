@@ -1,0 +1,28 @@
+start 2026-12-09 19:30:55 EAT
+loaded qwen3.6-35b-a3b-4bit 2.89 s
+single calc_percent pass turns 2 tok 250 4.0 s
+single calc_margin pass turns 3 tok 1105 12.1 s
+single mpesa_sent_total pass turns 2 tok 587 6.7 s
+single calendar_first_hour pass turns 3 tok 629 7.6 s
+single file_category_total pass turns 4 tok 619 8.0 s
+single fx_airtime pass turns 4 tok 463 6.8 s
+single missing_file_recover pass turns 3 tok 248 4.0 s
+single book_with_conflict pass turns 3 tok 608 7.6 s
+single ledger_whole_range pass turns 2 tok 605 7.1 s
+workflow wf_region_totals pass turns 5 tok 17464 254.0 s
+workflow wf_income_review pass turns 7 tok 3070 46.1 s
+workflow wf_invoice_kes pass turns 8 tok 6224 89.4 s
+loaded qwen4-35b-a3b-4bit 6.17 s
+single calc_percent pass turns 2 tok 146 8.4 s
+single calc_margin pass turns 3 tok 379 8.9 s
+single mpesa_sent_total pass turns 3 tok 442 10.4 s
+single calendar_first_hour pass turns 3 tok 502 11.1 s
+single file_category_total pass turns 4 tok 420 10.5 s
+single fx_airtime pass turns 3 tok 550 11.9 s
+single missing_file_recover pass turns 3 tok 178 5.3 s
+single book_with_conflict pass turns 3 tok 282 7.2 s
+single ledger_whole_range pass turns 2 tok 413 8.6 s
+workflow wf_region_totals pass turns 9 tok 1612 36.2 s
+workflow wf_income_review pass turns 5 tok 1767 37.7 s
+workflow wf_invoice_kes pass turns 9 tok 1240 32.3 s
+end 2026-12-09 19:42:09 EAT

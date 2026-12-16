@@ -1,0 +1,100 @@
+{
+ "end": "final",
+ "final": "The first free slot of at least 1 hour between 09:00 and 17:00 on 2026-12-14 starts at **14:00**. I have booked 'Design review' from 14:00 to 15:00.",
+ "turns": [
+  {
+   "turn": 1,
+   "prompt_tokens": 1332,
+   "gen_tokens": 147,
+   "total_s": 1.8887689588591456,
+   "finish_reason": "stop",
+   "thinking_chars": 312,
+   "answer": "<tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-14\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "calendar_list",
+     "args": {
+      "date": "2026-12-14"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"date\": \"2026-12-14\", \"events\": [{\"title\": \"Team sync\", \"start\": \"09:00\", \"end\": \"10:30\"}, {\"title\": \"Client call\", \"start\": \"11:00\", \"end\": \"12:30\"}, {\"title\": \"Lunch\", \"start\": \"13:00\", \"end\": \"14:00\"}]}"
+    }
+   ],
+   "raw": "The user wants me to:\n1. Look at their calendar on 2026-12-14\n2. Find the first free slot of at least 1 hour between 09:00 and 17:00\n3. Book it with the title 'Design review' (exactly 1 hour long)\n4. Tell them the start time\n\nFirst, I need to check what events are on 2026-12-14 using the calendar_list function.\n</think>\n\n<tool_call>\n<function=calendar_list>\n<parameter=date>\n2026-12-14\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 1484,
+   "gen_tokens": 387,
+   "total_s": 4.2682186658494174,
+   "finish_reason": "stop",
+   "thinking_chars": 651,
+   "answer": "<tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-14\n</parameter>\n<parameter=start>\n14:00\n</parameter>\n<parameter=end>\n15:00\n</parameter>\n<parameter=title>\nDesign review\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "book_slot",
+     "args": {
+      "date": "2026-12-14",
+      "start": "14:00",
+      "end": "15:00",
+      "title": "Design review"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"booking_id\": \"B001\", \"date\": \"2026-12-14\", \"start\": \"14:00\", \"end\": \"15:00\", \"title\": \"Design review\"}"
+    }
+   ],
+   "raw": "The calendar on 2026-12-14 has the following events:\n- Team sync: 09:00 - 10:30\n- Client call: 11:00 - 12:30\n- Lunch: 13:00 - 14:00\n\nI need to find the first free slot of at least 1 hour between 09:00 and 17:00.\n\nLet's analyze the timeline:\n- 09:00 - 10:30: Team sync (busy)\n- 10:30 - 11:00: Free (30 minutes - not enough for 1 hour)\n- 11:00 - 12:30: Client call (busy)\n- 12:30 - 13:00: Free (30 minutes - not enough for 1 hour)\n- 13:00 - 14:00: Lunch (busy)\n- 14:00 - 17:00: Free (3 hours - this is a valid slot!)\n\nSo the first free slot of at least 1 hour starts at 14:00.\n\nI'll book a 1-hour slot from 14:00 to 15:00 with the title 'Design review'.\n</think>\n\n<tool_call>\n<function=book_slot>\n<parameter=date>\n2026-12-14\n</parameter>\n<parameter=start>\n14:00\n</parameter>\n<parameter=end>\n15:00\n</parameter>\n<parameter=title>\nDesign review\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 3,
+   "prompt_tokens": 1630,
+   "gen_tokens": 95,
+   "total_s": 1.4667897501494735,
+   "finish_reason": "stop",
+   "thinking_chars": 90,
+   "answer": "The first free slot of at least 1 hour between 09:00 and 17:00 on 2026-12-14 starts at **14:00**. I have booked 'Design review' from 14:00 to 15:00.",
+   "calls": [],
+   "raw": "The user asked for the start time of the booked slot. The booking was successful at 14:00.\n</think>\n\nThe first free slot of at least 1 hour between 09:00 and 17:00 on 2026-12-14 starts at **14:00**. I have booked 'Design review' from 14:00 to 15:00."
+  }
+ ],
+ "n_turns": 3,
+ "n_calls": 2,
+ "invalid_calls": 0,
+ "parse_problems": 0,
+ "tools_used": [
+  "book_slot",
+  "calendar_list"
+ ],
+ "gen_tokens": 629,
+ "total_s": 7.623777374858037,
+ "token_limit_hit": false,
+ "id": "calendar_first_hour",
+ "kind": "single",
+ "passed": true,
+ "answer_correct": true,
+ "check_note": "booking 2026-12-14 14:00-15:00 'Design review'; answer must state 14:00",
+ "snapshot": {
+  "files": {
+   "notes/expenses.csv": "date,category,amount\n2026-11-01,food,450\n2026-11-02,transport,200\n2026-11-03,food,1250.50\n2026-11-05,airtime,100\n2026-11-08,food,780\n2026-11-09,transport,350\n2026-11-12,food,320.25\n",
+   "notes/readme.txt": "Personal expense notes for November 2026.\n"
+  },
+  "bookings": [
+   {
+    "date": "2026-12-14",
+    "start": "14:00",
+    "end": "15:00",
+    "title": "Design review"
+   }
+  ]
+ },
+ "right_tools_used": true,
+ "prompt": "Look at my calendar on 2026-12-14. Find the first free slot of at least 1 hour between 09:00 and 17:00, book it with the title 'Design review' (exactly 1 hour long), and tell me the start time.",
+ "model": "qwen3.6-35b-a3b-4bit",
+ "model_path": "~/.lmstudio/models/lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit",
+ "harness_sha": "ad66ffd2bd947f09",
+ "wall_s": 7.628731916891411,
+ "max_tokens": 16384,
+ "time": "2026-12-09 19:31:29 EAT"
+}

@@ -1,0 +1,77 @@
+{
+ "runs": true,
+ "passed": 7,
+ "total": 15,
+ "checks": [
+  {
+   "check": "test_parse[case01]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case02]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case04]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case05]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case07]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case09]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case14]",
+   "pass": true
+  },
+  {
+   "check": "test_parse[case03]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case06]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case08]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case10]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case11]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case12]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case13]",
+   "pass": false
+  },
+  {
+   "check": "test_parse[case15]",
+   "pass": false
+  }
+ ],
+ "error": "\nPASSED test_mpesa.py::test_parse[case07]\nPASSED test_mpesa.py::test_parse[case09]\nPASSED test_mpesa.py::test_parse[case14]\nFAILED test_mpesa.py::test_parse[case03] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case06] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case08] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case10] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case11] - AssertionError: party 'Ksh1,000.00...\nFAILED test_mpesa.py::test_parse[case12] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case13] - AttributeError: 'NoneType' object ...\nFAILED test_mpesa.py::test_parse[case15] - AttributeError: 'NoneType' object ...\n8 failed, 7 passed in 0.01s\n",
+ "model": "qwen3.6-35b-a3b-4bit",
+ "project": "mpesa",
+ "run": 2,
+ "gen_tokens": 11556,
+ "gen_time_s": 182.8893628749065,
+ "lines_of_code": 18,
+ "finish_reason": "stop",
+ "code_sha256": "c76eb598bd6328bd",
+ "working": false
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Kericho Roast circular badge">
+  <defs>
+    <path id="arcTop" d="M 30 100 A 70 70 0 0 1 170 100"/>
+    <path id="arcBottom" d="M 16 100 A 84 84 0 0 0 184 100"/>
+  </defs>
+
+  <!-- Badge base -->
+  <circle cx="100" cy="100" r="97" fill="#F7EDD8" stroke="#3A2A1E" stroke-width="4"/>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#C98A3E" stroke-width="1.5"/>
+  <circle cx="100" cy="100" r="60" fill="none" stroke="#3A2A1E" stroke-width="2"/>
+
+  <!-- Curved text -->
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="bold" letter-spacing="4" fill="#3A2A1E">
+    <textPath xlink:href="#arcTop" href="#arcTop" startOffset="50%" text-anchor="middle">KERICHO ROAST</textPath>
+  </text>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="12" letter-spacing="2" fill="#3A2A1E">
+    <textPath xlink:href="#arcBottom" href="#arcBottom" startOffset="50%" text-anchor="middle">Est. 2026</textPath>
+  </text>
+
+  <!-- Side accent dots -->
+  <circle cx="26" cy="100" r="2.5" fill="#C98A3E"/>
+  <circle cx="174" cy="100" r="2.5" fill="#C98A3E"/>
+
+  <!-- Coffee bean emblem -->
+  <g transform="rotate(-25 100 100)">
+    <ellipse cx="100" cy="100" rx="21" ry="31" fill="#3A2A1E"/>
+    <path d="M 100 71 C 90 85, 110 115, 100 129" fill="none" stroke="#F7EDD8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

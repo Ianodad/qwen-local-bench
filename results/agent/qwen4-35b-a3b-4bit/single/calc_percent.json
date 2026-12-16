@@ -1,0 +1,68 @@
+{
+ "end": "final",
+ "final": "**794**\n\n- 17.5% of 2,480 = 434\n- 434 + 360 = **794**",
+ "turns": [
+  {
+   "turn": 1,
+   "prompt_tokens": 1193,
+   "gen_tokens": 74,
+   "total_s": 6.162400708068162,
+   "finish_reason": "stop",
+   "thinking_chars": 56,
+   "answer": "<tool_call>\n<function=calculator>\n<parameter=expression>\n0.175 * 2480 + 360\n</parameter>\n</function>\n</tool_call>",
+   "calls": [
+    {
+     "name": "calculator",
+     "args": {
+      "expression": "0.175 * 2480 + 360"
+     },
+     "valid": true,
+     "errors": [],
+     "result": "{\"result\": 794}"
+    }
+   ],
+   "raw": "Simple calculation: 17.5% of 2480 = 434, plus 360 = 794.</think><tool_call>\n<function=calculator>\n<parameter=expression>\n0.175 * 2480 + 360\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "turn": 2,
+   "prompt_tokens": 1254,
+   "gen_tokens": 72,
+   "total_s": 2.2126143330242485,
+   "finish_reason": "stop",
+   "thinking_chars": 36,
+   "answer": "**794**\n\n- 17.5% of 2,480 = 434\n- 434 + 360 = **794**",
+   "calls": [],
+   "raw": "17.5% of 2480 = 434, plus 360 = 794.</think>**794**\n\n- 17.5% of 2,480 = 434\n- 434 + 360 = **794**"
+  }
+ ],
+ "n_turns": 2,
+ "n_calls": 1,
+ "invalid_calls": 0,
+ "parse_problems": 0,
+ "tools_used": [
+  "calculator"
+ ],
+ "gen_tokens": 146,
+ "total_s": 8.37501504109241,
+ "token_limit_hit": false,
+ "id": "calc_percent",
+ "kind": "single",
+ "passed": true,
+ "answer_correct": true,
+ "check_note": "expects 794",
+ "snapshot": {
+  "files": {
+   "notes/expenses.csv": "date,category,amount\n2026-11-01,food,450\n2026-11-02,transport,200\n2026-11-03,food,1250.50\n2026-11-05,airtime,100\n2026-11-08,food,780\n2026-11-09,transport,350\n2026-11-12,food,320.25\n",
+   "notes/readme.txt": "Personal expense notes for November 2026.\n"
+  },
+  "bookings": []
+ },
+ "right_tools_used": true,
+ "prompt": "What is 17.5% of 2,480, plus 360? Use the calculator.",
+ "model": "qwen4-35b-a3b-4bit",
+ "model_path": "~/.lmstudio/models/mlx-community/Qwen4-35B-A3B-4bit",
+ "harness_sha": "ad66ffd2bd947f09",
+ "wall_s": 8.403746915981174,
+ "max_tokens": 16384,
+ "time": "2026-12-09 19:39:08 EAT"
+}

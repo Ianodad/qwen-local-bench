@@ -1,0 +1,50 @@
+short 0 {'ttft_s': 0.189, 'total_s': 4.157, 'prompt_tokens': 101, 'prompt_tps': 538.114, 'gen_tokens': 256, 'gen_tps': 64.56, 'peak_mem_gb': 32.487, 'finish_reason': 'length'}
+short 1 {'ttft_s': 0.191, 'total_s': 4.231, 'prompt_tokens': 101, 'prompt_tps': 532.084, 'gen_tokens': 256, 'gen_tps': 63.413, 'peak_mem_gb': 32.487, 'finish_reason': 'length'}
+short 2 {'ttft_s': 0.378, 'total_s': 4.739, 'prompt_tokens': 101, 'prompt_tps': 268.119, 'gen_tokens': 256, 'gen_tps': 58.737, 'peak_mem_gb': 32.487, 'finish_reason': 'length'}
+long 0 {'ttft_s': 2.883, 'total_s': 7.35, 'prompt_tokens': 3987, 'prompt_tps': 1383.602, 'gen_tokens': 256, 'gen_tps': 57.34, 'peak_mem_gb': 34.313, 'finish_reason': 'length'}
+long 1 {'ttft_s': 3.144, 'total_s': 7.771, 'prompt_tokens': 3987, 'prompt_tps': 1268.629, 'gen_tokens': 256, 'gen_tps': 55.359, 'peak_mem_gb': 34.313, 'finish_reason': 'length'}
+long 2 {'ttft_s': 2.895, 'total_s': 7.391, 'prompt_tokens': 3987, 'prompt_tps': 1377.466, 'gen_tokens': 256, 'gen_tps': 56.977, 'peak_mem_gb': 34.313, 'finish_reason': 'length'}
+math01 PASS got 80.0 via Answer: line, expected 80 81 tok 1.7 s
+math02 PASS got 630.0 via Answer: line, expected 630 77 tok 1.5 s
+math03 PASS got 100.0 via Answer: line, expected 100 149 tok 2.6 s
+math04 PASS got 290.0 via Answer: line, expected 290 147 tok 2.6 s
+math05 PASS got 20700.0 via Answer: line, expected 20700 215 tok 4.1 s
+math06 PASS got 7.0 via Answer: line, expected 7 344 tok 6.3 s
+math07 PASS got 14.0 via Answer: line, expected 14 269 tok 5.0 s
+math08 PASS got 162.0 via Answer: line, expected 162 187 tok 3.6 s
+math09 PASS got 869.0 via Answer: line, expected 869 214 tok 4.3 s
+math10 PASS got 2.4 via Answer: line, expected 2.4 147 tok 3.1 s
+code01 PASS pass 66 tok 1.4 s
+code02 PASS pass 542 tok 10.6 s
+code03 PASS pass 144 tok 2.8 s
+code04 PASS pass 267 tok 5.2 s
+code05 PASS pass 263 tok 5.2 s
+code06 PASS pass 545 tok 11.0 s
+code07 PASS pass 616 tok 12.1 s
+code08 PASS pass 192 tok 3.9 s
+inst01 PASS 3 non-empty lines 80 tok 1.7 s
+inst02 PASS lowercase=True 53 tok 1.2 s
+inst03 PASS parsed {'city': 'Nairobi', 'country': 'Kenya'} 63 tok 1.5 s
+inst04 PASS 12 words 150 tok 3.4 s
+inst05 PASS got '[[POWER FROM THE SUN: HOW SOLAR ENERGY IS TRANSFORMING THE GLOBAL GRID]]' 40 tok 1.0 s
+inst06 PASS items ['Apple', 'Banana', 'Cherry', 'Date'] 49 tok 1.1 s
+inst07 PASS ends 'orkers. That is all.' 360 tok 7.7 s
+inst08 PASS got 'sixty-three' 32 tok 0.8 s
+summ01 PASS 42 words, missing [] 163 tok 3.6 s
+summ02 PASS 47 words, missing [] 411 tok 8.9 s
+summ03 PASS 45 words, missing [] 164 tok 3.8 s
+summ04 PASS 35 words, missing [] 140 tok 4.1 s
+know01 PASS got 'Nairobi' 17 tok 0.5 s
+know02 PASS got '1963' 39 tok 0.9 s
+know03 PASS got 'Jomo Kenyatta' 19 tok 0.5 s
+know04 PASS got 'Mount Kenya' 26 tok 0.7 s
+know05 PASS got '47' 19 tok 0.5 s
+know06 PASS got 'Wangari Maathai' 17 tok 0.5 s
+know07 PASS got 'Mombasa' 18 tok 0.5 s
+know08 PASS got '20 October' 22 tok 0.6 s
+know09 PASS got 'Au' 16 tok 0.5 s
+know10 PASS got '8' 28 tok 0.7 s
+know11 PASS got 'Chinua Achebe' 30 tok 0.7 s
+know12 PASS got 'The Pacific Ocean' 12 tok 0.4 s
+determinism {'math01': True, 'code01': True, 'inst01': True, 'summ01': True, 'know01': True}
+wrote results/qwen4-35b-a3b-4bit.json

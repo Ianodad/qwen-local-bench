@@ -1,0 +1,1084 @@
+The task: write a module with parse_mpesa_sms(sms: str) -> dict.
+
+Need to handle four message types. Let's write robust parsing.
+
+Key points:
+- transaction_code: first token (code at start of message).
+- amount: the amount of the transaction itself — the first "Ksh" amount that isn't the transaction cost. Careful: "Transaction cost, Ksh23.00." — so we need to exclude the cost. The transaction amount is the first Ksh amount in the message (for sent/received/paid), and for withdraw it's "Withdraw Ksh1,000.00 from ...".
+- party: name of other person/business/agent, without phone number, till number, agent number, and without trailing period.
+- date: exactly as written, e.g. "3/12/26".
+- balance: new M-Pesa balance.
+
+Let me write a regex-based approach.
+
+Approach:
+1. transaction_code: first whitespace-separated token, strip non-alphanumeric? Just take first token, e.g. "QWE1RT23YU". Use regex `^\s*(\S+)` and strip trailing punctuation? The code is followed by "Confirmed." so first token is the code.
+
+2. amount: find all "Ksh" amounts. The transaction amount is the first one that appears before "Transaction cost". Actually simpler: find the amount that follows "sent", "received", "paid", "Withdraw" keywords. But more robust: take the first Ksh amount in the message that is not preceded by "cost" context. Hmm.
+
+Let's think: In all four formats, the transaction amount appears before "Transaction cost, Ksh23.00." So the first Ksh amount in the message is the transaction amount. In the withdraw message: "Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00." The first Ksh amount is 1,000.00 which is the transaction amount. Good.
+
+But safer: use keyword-based approach with fallback.
+
+Let me design:
+
+```python
+import re
+
+_AMOUNT = r"K?sh\s*([\d,]+(?:\.\d{1,2})?)"  # hmm
+```
+
+Better: define a helper to parse amounts: `Ksh1,250.00` -> 1250.0.
+
+Regex for amount: `(?i)ksh\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)`
+
+For the transaction amount: search for the first match of the amount pattern that is not part of "Transaction cost". Approach: remove the "Transaction cost, Ksh23.00" part? Actually the balance part: "New M-PESA balance is Ksh3,400.50." — the balance is after "balance is".
+
+Plan:
+- balance: regex `(?i)balance\s*(?:is|:)?\s*K?sh\s*([\d,]+(?:\.\d{1,2})?)` — take that.
+- transaction amount: the first amount in the message that isn't the balance amount and isn't the cost. Simplest: take the first amount match in the whole message (since transaction amount always comes first). But to be safe, exclude matches that are preceded by "cost" or "balance".
+
+Let me implement: find all matches of the amount pattern with their positions, and pick the first one whose preceding text (say, up to 20 chars before) doesn't contain "cost" or "balance". Hmm, "Transaction cost, Ksh23.00" — preceding text contains "cost". "New M-PESA balance is Ksh3,400.50" — preceding contains "balance".
+
+Alternatively, use keyword approach:
+
+```python
+_AMOUNT_KEYWORDS = r"(?:sent|received(?:\s+from)?|paid(?:\s+to\s+(?:to\s+)?|to)?|withdraw(?:\s+from)?|transferred(?:\s+to)?|bought\s+from|spent\s+(?:at|on)?|paid\s+for)"
+```
+
+Hmm, this gets complicated. Let's do a hybrid: primary approach keyword-based, fallback to first non-cost/non-balance amount.
+
+Party extraction:
+- For "sent to X <phone>" → party = "JANE WANJIKU" (strip phone number).
+- "received Ksh500.00 from JOHN OTIENO 0700000002" → "JOHN OTIENO".
+- "paid to KPLC PREPAID." → "KPLC PREPAID" (strip trailing period).
+- "paid to NAIVAS SUPERMARKET 123456" → "NAIVAS SUPERMARKET" (strip till number).
+- "Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT" → "WESTLANDS AGENT" (strip agent number and the "100200 - " prefix).
+
+So the party is the text between the amount keyword ("to"/"from") and " on <date> at <time>".
+
+Approach: find the segment after the amount, up to " on " (date). Then strip leading preposition ("to", "from", "for", "with"), then remove trailing numbers (phone/till/agent numbers) and any leading "123456 - " pattern.
+
+Let me think about the structure:
+
+Sent: "Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM."
+Received: "You have received Ksh500.00 from JOHN OTIENO 0700000002 on 4/12/26 at 9:01 AM."
+Paid: "Ksh2,000.00 paid to KPLC PREPAID. on 5/12/26 at 6:40 PM."
+Till: "Ksh2,000.00 paid to NAIVAS SUPERMARKET 123456 on 5/12/26..."
+Withdraw: "Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00."
+
+Hmm, in the withdraw case, there's no "on" before the party; the party comes after "from <number> - " and before "New M-PESA balance".
+
+So general algorithm:
+1. Find the transaction amount match and its end position.
+2. From the text after the amount, find the party: text up to the first occurrence of " on " (date marker) or "New M-PESA balance" or "Transaction cost" or end.
+3. Clean the party: remove leading prepositions (to/from/for/with/at), remove numbers (phone/till/agent), remove " - " separators, remove trailing period, collapse whitespace.
+
+Let's write:
+
+```python
+def _clean_party(raw):
+    # remove leading prepositions
+    raw = raw.strip()
+    # drop leading connector words
+    raw = re.sub(r'^(?:to|from|for|with|at|on)\b[\s]*', '', raw, flags=re.I)
+    # remove agent/till/phone numbers with optional leading "number -"
+    ...
+```
+
+For "100200 - WESTLANDS AGENT": we want "WESTLANDS AGENT". So a pattern like `^\d+\s*-\s*` should be removed. Then remove any remaining digits sequences (phone numbers, till numbers) — but careful: names could contain digits? Unlikely.
+
+So:
+```python
+raw = re.sub(r'\b\d[\d\s-]*', ' ', raw)  # remove numbers
+```
+Hmm, that would remove "0700000001" and "123456". But also would remove hyphens. Let's do: remove tokens that are purely numeric (possibly with dashes). Then strip.
+
+Actually simpler: split into tokens, drop tokens that contain digits, and drop the "-" separator. But "100200 - WESTLANDS AGENT" → tokens: "100200", "-", "WESTLANDS", "AGENT". Dropping numeric tokens and "-" gives "WESTLANDS AGENT". Good.
+
+But careful: what if a name has a digit? Unlikely in these tests.
+
+Let me write the party extraction:
+
+```python
+_PARTY_STOP = r"(?=\s+(?:on|at)\s+\d|\s+New\s+M-?PESA\s+balance|\s+Transaction\s+cost\b|$)"
+```
+
+Hmm, "on 3/12/26" — the date. So the party ends before " on <date>". But careful: "paid to KPLC PREPAID. on 5/12/26" — the party text is "KPLC PREPAID." then " on 5/12/26". So we need to strip the trailing period.
+
+Let me structure the parsing:
+
+```python
+def parse_mpesa_sms(sms):
+    text = " ".join(sms.split())  # normalize whitespace
+```
+
+Wait, but "Confirmed.on 7/12/26" — no space. Normalizing whitespace doesn't fix that. We need to handle "Confirmed.on". Let's insert a space: use regex to add space after "Confirmed." if missing. Or just work with the raw text and use regexes that don't depend on that.
+
+Let me handle: `text = re.sub(r'(?<=[a-zA-Z.])(?=[A-Z])', ' ', text)`? That would break "M-PESA" and "Ksh". Hmm, no.
+
+Better: handle specific known patterns.
+
+Let me define the parsing steps concretely:
+
+```python
+import re
+
+_CODE_RE = re.compile(r'^\s*([A-Z0-9]{6,})')  # transaction code
+```
+
+Hmm, the code is the first token. Let's just take the first whitespace-delimited token and strip trailing non-alphanumeric characters? "QWE1RT23YU Confirmed." → first token "QWE1RT23YU". Good.
+
+But what if the message starts with something else? The spec says "the code at the start of the message". So first token.
+
+Let me now write the full module.
+
+```python
+"""Utilities for parsing M-Pesa confirmation SMS messages."""
+
+from __future__ import annotations
+
+import re
+from typing import Dict
+
+__all__ = ["parse_mpesa_sms"]
+
+# "Ksh1,250.00" / "ksh 500" / "KES 1,000.00"
+_MONEY = r"(?:K?sh|KES)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+```
+
+Hmm, careful: making "Ksh" optional would match plain numbers. Let's require "Ksh" or "KES" prefix? The spec says the amount is written as "Ksh" (sometimes lowercase "ksh"). So require the prefix.
+
+```python
+_AMOUNT_RE = re.compile(r"(?:KES|Ksh|ksh|KSH)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", re.IGNORECASE)
+```
+
+Hmm, but "Ksh" with IGNORECASE would also match "KSH". Fine.
+
+Wait — careful with the balance: "New M-PESA balance is Ksh3,400.50." The amount regex would match "Ksh3,400.50". Good.
+
+Now, the transaction amount: first amount match that is not the cost and not the balance.
+
+Implementation:
+
+```python
+def _find_transaction_amount(text):
+    # Remove the "Transaction cost" clause before searching so that the fee
+    # is never mistaken for the transaction amount.
+    body = re.sub(r"Transaction cost\b[^.]*\.", " ", text, flags=re.IGNORECASE)
+    ...
+```
+
+Hmm, but the balance also needs to be excluded. Let's do:
+
+```python
+def _first_amount(text):
+    for m in _AMOUNT_RE.finditer(text):
+        prefix = text[:m.start()]
+        tail = prefix[-25:].lower()  # hmm
+```
+
+Simpler and more robust: use keyword-anchored search first, then fallback.
+
+Let me write:
+
+```python
+_VERBS = r"(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|deposited|charged|paybill|...)"
+```
+
+Hmm. Let me think about a cleaner design that handles all four formats plus reasonable variations.
+
+Design:
+
+```python
+def parse_mpesa_sms(sms: str) -> dict:
+    if not isinstance(sms, str):
+        raise TypeError(...)
+    text = _normalize(sms)
+    return {
+        "transaction_code": _parse_code(text),
+        "amount": _parse_amount(text),
+        "party": _parse_party(text),
+        "date": _parse_date(text),
+        "balance": _parse_balance(text),
+    }
+```
+
+_normalize: collapse whitespace, and ensure there's a space after "Confirmed." — actually, more generally, ensure a space between a letter/digit and an uppercase letter? No. Let's specifically handle "Confirmed.on" by inserting a space: `re.sub(r'\.(?=[A-Za-z])', '. ', text)`? That would turn "Ksh23.00." into "Ksh23.00. " fine, but also "M-PESA" has no period. Hmm, "3,400.50. Transaction" → the period followed by space already. The regex `\.(?=[A-Za-z])` would match the period in "23.00" followed by "0"? No, "0" is a digit not a letter. But "50. Transaction" — the "." is followed by a space, so no match. What about "Ksh23.00.Transaction"? Not a case.
+
+Hmm, but what about "Confirmed.on" → becomes "Confirmed. on". Good. But careful: this would also affect "Ksh1,250.00 sent" — no, that's a space.
+
+Actually a risk: what if the amount is "Ksh500.00from"? Not a case.
+
+Let me just do: `text = re.sub(r"\.([A-Za-z])", r". \1", text)` — this inserts a space after any period immediately followed by a letter. That handles "Confirmed.on" → "Confirmed. on". And "50.00from" → "50.00 from". Fine. But it would break "Ksh23.00" ... no, "00" is digits.
+
+Hmm, but what about a decimal like "1,250.00" — the "." is followed by "00", digits, so no change. Good.
+
+OK.
+
+Now let's write each parser.
+
+**transaction_code**: first token.
+```python
+def _parse_code(text):
+    m = re.match(r"\s*([A-Za-z0-9]+)", text)
+    return m.group(1) if m else ""
+```
+Hmm, but should we strip? The example "QWE1RT23YU". Fine.
+
+Actually, maybe more robust: the code is the first token, and it's typically alphanumeric uppercase. Let's take the first whitespace-separated token and strip trailing punctuation like "." or ",".
+
+```python
+first = text.split()[0] if text.split() else ""
+code = first.strip(".,:;-")  # hmm, but "Confirmed.on" case
+```
+
+Hmm, in "Confirmed.on 7/12/26" the first token is "Confirmed.on"? No wait — the message is "POI9UY87TR Confirmed.on 7/12/26...". The first token is "POI9UY87TR". Good.
+
+But if we normalize "Confirmed.on" → "Confirmed. on", the first token is still the code.
+
+OK, so:
+```python
+def _parse_code(text):
+    tokens = text.split()
+    if not tokens:
+        return ""
+    return tokens[0].strip(".,:;")
+```
+
+Hmm, but what if the code itself... fine.
+
+**amount**: The transaction amount. Strategy:
+1. Try keyword-anchored: `(?:sent|received|paid|withdraw|withdrawn|transferred|bought|spent|deposited|withdrawn)\s+(?:from\s+...)?\s*Ksh...` — too complex.
+
+Let me use the "exclude cost and balance" approach:
+
+```python
+def _parse_amount(text):
+    # The fee is always introduced by "Transaction cost", and the balance by
+    # "New M-PESA balance is"; neither is the transaction amount.
+    body = _AMOUNT_RE... 
+```
+
+Concretely:
+
+```python
+_COST_RE = re.compile(r"Transaction cost\b[^.]*", re.IGNORECASE)
+_BALANCE_RE = re.compile(r"New M-?PESA balance is\s*[:\-]?\s*(?:K?sh|KES)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", re.IGNORECASE)
+```
+
+For the amount: search the text with the cost clause and the balance clause removed, then take the first amount.
+
+```python
+def _parse_amount(text):
+    body = _COST_RE.sub(" ", text)
+    body = _BALANCE_RE.sub(" ", body)
+    m = _AMOUNT_RE.search(body)
+    if m:
+        return _to_float(m.group(1))
+    # fall back: first number in the message
+    ...
+```
+
+Wait, but there's a subtlety: in the withdraw message, "Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00." Removing the balance clause leaves "Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT". The first amount match: "Ksh1,000.00" → 1000.0. 
+
+But careful: "from 100200" — would the amount regex match "100200"? Only if the regex allows a bare number without "Ksh" prefix. Since we require the "Ksh" prefix, no. Good.
+
+Hmm, but what if the message is "You have received Ksh500.00 from JOHN OTIENO 0700000002 on 4/12/26"? First amount = 500.00. Good.
+
+But there's a risk: what if there's a "Transaction cost" appearing before the transaction amount? No, it's always at the end.
+
+Also, what if the cost clause regex `[^.]*` is greedy and eats too much? "Transaction cost, Ksh23.00." — `[^.]*` would match ", Ksh23" then stop at the "." in "23.00". Hmm! That's a problem: `[^.]*` stops at the first period, which is the decimal point. So `_COST_RE.sub` would leave "00." in the text. Then the remaining "00." — would the amount regex match? It requires "Ksh" prefix, so "00." alone wouldn't match. But it leaves garbage.
+
+Better: `_COST_RE = re.compile(r"Transaction cost\b[^.]*\.", re.IGNORECASE)` — match up to and including the terminating period. But "Ksh23.00." has two periods. `[^.]*\.` would match "Transaction cost, Ksh23." leaving "00." Hmm.
+
+Let's use a different approach: match "Transaction cost" followed by an amount:
+```python
+_COST_RE = re.compile(r"Transaction cost\b\s*(?:K?sh|KES)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?", re.IGNORECASE)
+```
+That's cleaner. Similarly for balance.
+
+Actually, let me restructure: instead of removing, let's find the amount by looking at the text before the "Transaction cost" / "balance" markers.
+
+Alternative approach: The transaction amount is the first amount that appears after the transaction code and before any "cost"/"balance" mention. Since "Transaction cost" and "New M-PESA balance" always come after the transaction amount in all four formats, simply taking the first amount match in the whole message works.
+
+But to be safe, I'll do: find all amount matches; the transaction amount is the first one that is not immediately preceded by "cost" or "balance" keywords.
+
+Let me implement:
+
+```python
+def _parse_amount(text):
+    for m in _AMOUNT_RE.finditer(text):
+        lead = text[max(0, m.start() - 20):m.start()].lower()
+        if "cost" in lead or "balance" in lead or "fee" in lead or "charge" in lead:
+            continue
+        return _to_float(m.group(1))
+    return 0.0
+```
+
+Hmm, "New M-PESA balance is Ksh3,400.50" — the 20 chars before "Ksh3,400.50" include "balance is". Good. "Transaction cost, Ksh23.00" — 20 chars before include "cost". Good.
+
+But wait: what if the transaction amount itself is preceded by something? E.g., "Ksh1,250.00 sent to..." — the preceding text is "Confirmed. " which doesn't contain cost/balance. Good.
+
+Hmm, but there's a subtle issue: what if the amount is like "Ksh500.00" and the preceding 20 chars are "...received " — fine.
+
+OK, this works. But let me also add a keyword-anchored primary approach for robustness. Actually, let's keep it reasonably simple but robust.
+
+Let me reconsider: maybe a cleaner approach is to use a set of known "amount" contexts. I'll go with the exclusion approach plus a fallback.
+
+**date**: "exactly as written in the message (for example "3/12/26")". So extract the date token. Pattern: `\d{1,2}/\d{1,2}/\d{2,4}`.
+
+```python
+_DATE_RE = re.compile(r"\b(\d{1,2}/\d{1,2}/\d{2,4})\b")
+```
+
+Return group(1).
+
+**balance**: from "New M-PESA balance is Ksh3,400.50."
+
+```python
+_BALANCE_RE = re.compile(r"balance\s+is\s*(?:K?sh|KES)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", re.IGNORECASE)
+```
+
+Hmm, "New M-PESA balance is Ksh3,400.50." — "balance is Ksh3,400.50". Good.
+
+But what if the format is "New M-PESA balance: Ksh..."? Let's allow `balance\s*(?:is|:)?\s*`.
+
+**party**: This is the trickiest.
+
+Structure after the amount:
+- "sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM."
+- "from JOHN OTIENO 0700000002 on 4/12/26 at 9:01 AM."
+- "paid to KPLC PREPAID. on 5/12/26 at 6:40 PM."
+- "paid to NAIVAS SUPERMARKET 123456 on 5/12/26 at 6:40 PM."
+- "from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00."
+
+So: the party is the text between the amount (or the preposition after the amount) and the date marker " on " or the "New M-PESA balance" marker.
+
+Algorithm:
+1. Find the end of the transaction amount match.
+2. Take the substring from there to the first occurrence of " on " (date), or "New M-PESA balance", or "Transaction cost", or end.
+3. Strip leading prepositions ("to", "from", "for", "with", "at", "on").
+4. Remove numeric tokens (phone/till/agent numbers) and separators.
+5. Strip trailing period and whitespace.
+
+Let's check with the withdraw example: after "Ksh1,000.00" comes " from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00." The stop marker "New M-PESA balance" → party text = "from 100200 - WESTLANDS AGENT". Strip "from" → "100200 - WESTLANDS AGENT". Remove numeric tokens → "- WESTLANDS AGENT" → strip "-" → "WESTLANDS AGENT". 
+
+For "paid to KPLC PREPAID. on 5/12/26": party text = "to KPLC PREPAID." → strip "to" → "KPLC PREPAID." → strip trailing period → "KPLC PREPAID". 
+
+For "sent to JANE WANJIKU 0700000001 on 3/12/26": party text = "to JANE WANJIKU 0700000001" → "JANE WANJIKU 0700000001" → remove numeric token → "JANE WANJIKU". 
+
+For "from JOHN OTIENO 0700000002 on 4/12/26": → "JOHN OTIENO". 
+
+Now, how to find "the end of the transaction amount match"? I need the position. Let me restructure: find the amount match with its end position, then take the rest.
+
+Let me write:
+
+```python
+def _parse_party(text, amount_end):
+    rest = text[amount_end:]
+    # cut at the date/time or balance/cost markers
+    rest = re.split(r"\s+(?:on|at)\s+\d|\s+New\s+M-?PESA\s+balance|\s+Transaction\s+cost\b", rest, maxsplit=1, flags=re.IGNORECASE)[0]
+```
+
+Hmm, careful: "on 3/12/26" — the split pattern `\s+on\s+\d` matches " on 3". Good. But what if a party name contains "on"? Unlikely.
+
+Hmm, but there's a risk: "at 2:15 PM" — the pattern `\s+at\s+\d` matches " at 2". Good.
+
+But careful: what if the party name is followed by "on" as part of a word? We use `\s+on\s+\d` which requires a digit after.
+
+Hmm, but there's another risk: what if the date is written differently? Let's also cut at "New M-PESA balance" and "Transaction cost".
+
+Then clean:
+```python
+    rest = rest.strip()
+    # drop leading connector words
+    rest = re.sub(r"^(?:to|from|for|with|at|via|through|in|on)\b[\s,:\-]*", "", rest, flags=re.IGNORECASE)
+```
+
+Hmm, careful: "at" as a preposition... "paid at KPLC"? Let's include it.
+
+Then remove numeric tokens:
+```python
+    tokens = [t for t in rest.split() if not _is_number(t)]
+```
+where `_is_number` checks if the token is a number (possibly with commas, dashes, dots).
+
+Hmm, but "0700000001" is a number. "123456" is a number. "100200" is a number. Good.
+
+But what about a token like "0700-000-000"? Also a number-ish.
+
+Let me define:
+```python
+def _is_number(token):
+    return bool(re.fullmatch(r"[\d][\d\s,.\-/]*", token.strip(".,-")))
+```
+
+Hmm, simpler: strip punctuation, then check if it's all digits.
+
+Actually, let me handle the "100200 - WESTLANDS AGENT" case: tokens are "100200", "-", "WESTLANDS", "AGENT". The "-" token: is it a number? `re.fullmatch(r"[\d,.\-/]+", "-")` → yes, it's all punctuation/digits. Hmm, I'd want to drop it. Let's define: a token is dropped if it contains at least one digit and no letters, OR if it's purely punctuation.
+
+```python
+def _is_number(token):
+    return not any(ch.isalpha() for ch in token) and any(ch.isdigit() for ch in token)
+```
+
+Hmm, "-" has no digits and no letters → not dropped by this. Let me handle: drop tokens that have no letters (i.e., pure numbers/punctuation).
+
+```python
+def _is_number(token):
+    return not any(ch.isalpha() for ch in token)
+```
+
+That drops "-" and "0700000001" and "123456" and "100200". But it would also drop a lone "." — fine.
+
+Hmm, but what if a party name is like "M&A" or "3G"? Edge cases, ignore.
+
+Actually, careful: what if the party name contains a digit legitimately? E.g., "SHOP 123". Then we'd wrongly drop it. But the spec says to remove numbers, so fine.
+
+Then join remaining tokens with spaces and strip trailing period:
+```python
+    party = " ".join(tokens).strip(" .,-:")
+```
+
+Hmm, "KPLC PREPAID." → tokens ["KPLC", "PREPAID."] → join → "KPLC PREPAID." → strip(" .,-:") → "KPLC PREPAID". Good.
+
+Wait, but the split at " on " already removed the trailing period? Let's see: "paid to KPLC PREPAID. on 5/12/26" — the split pattern `\s+on\s+\d` matches " on 5", so rest = "to KPLC PREPAID." (the period is included since it's before " on"). Then tokens = ["to", "KPLC", "PREPAID."] → strip "to" → "KPLC PREPAID." → strip trailing "." → "KPLC PREPAID". 
+
+Now, one more consideration: what if there's no "on" marker? E.g., a message like "Ksh500.00 sent to JOHN DOE. New M-PESA balance is..." Then the split at "New M-PESA balance" handles it.
+
+Let me now also consider: should the party extraction start after the amount, or should it look for the preposition before the amount? In "received Ksh500.00 from JOHN OTIENO", the preposition "from" comes after the amount. In "sent to JANE", "to" comes before the amount. So starting after the amount and taking the first preposition works.
+
+OK. Now let me also think about whether to use a more structured approach with named groups. I think the current approach is fine.
+
+Let me now write the final module.
+
+```python
+"""Parse M-Pesa confirmation SMS messages into structured data.
+
+The parser understands the four message shapes produced by the M-Pesa
+service (person-to-person send, person-to-person receive, paybill/till
+payment and agent withdrawal) and returns a plain dictionary.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Dict, List, Optional, Tuple
+
+__all__ = ["parse_mpesa_sms"]
+
+
+# --------------------------------------------------------------------------- #
+# Regular expressions
+# --------------------------------------------------------------------------- #
+
+# "Ksh1,250.00", "ksh 500", "KES 1,000.00"
+_AMOUNT = r"(?:KES|Ksh|ksh|KSH)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+```
+
+Hmm, careful: `(?:KES|Ksh|ksh|KSH)` with re.IGNORECASE makes the alternation redundant. Let's just use `K?sh` with IGNORECASE... but "KES" is a different spelling. Let's use `(?:KES|Ksh)` with IGNORECASE.
+
+Actually, the spec says "Ksh" sometimes lowercase "ksh". So `(?:Ksh|KES)` with IGNORECASE covers "Ksh", "ksh", "KSH", "kSh", "KES", "kes".
+
+Let me write:
+
+```python
+_MONEY = r"(?:KES|Ksh)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+```
+with re.IGNORECASE.
+
+Hmm, but should I allow "Ksh" without a space? "Ksh1,250.00" — yes, `\s*` allows zero spaces.
+
+Now the full module:
+
+```python
+import re
+
+__all__ = ["parse_mpesa_sms"]
+
+_MONEY = r"(?:KES|Ksh)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+
+_AMOUNT_RE = re.compile(_MONEY, re.IGNORECASE)
+
+_COST_RE = re.compile(r"Transaction cost\b", re.IGNORECASE)
+_BALANCE_RE = re.compile(r"balance\s*(?:is|:)?\s*" + _MONEY, re.IGNORECASE)
+_DATE_RE = re.compile(r"\b([0-3]?\d/[0-3]?\d/\d{2,4})\b")
+```
+
+Hmm, `[0-3]?\d` for day/month. Let's just use `\d{1,2}/\d{1,2}/\d{2,4}`.
+
+Now the code:
+
+```python
+def _to_float(text: str) -> float:
+    return float(text.replace(",", ""))
+```
+
+Now let me write the whole thing carefully.
+
+```python
+def parse_mpesa_sms(sms: str) -> dict:
+    """Return the structured details of a single M-Pesa confirmation SMS."""
+    if not isinstance(sms, str):
+        raise TypeError("sms must be a string")
+
+    text = _normalise(sms)
+
+    amount, amount_end = _find_amount(text)
+    return {
+        "transaction_code": _find_code(text),
+        "amount": amount,
+        "party": _find_party(text, amount_end),
+        "date": _find_date(text),
+        "balance": _find_balance(text),
+    }
+```
+
+_normalise:
+```python
+def _normalise(text: str) -> str:
+    # "Confirmed.on" -> "Confirmed. on" so that the following markers line up.
+    text = re.sub(r"\.([A-Za-z])", r". \1", text)
+    return " ".join(text.split())
+```
+
+Hmm, wait. `re.sub(r"\.([A-Za-z])", r". \1", text)` — this would also affect "Ksh23.00" no. But what about "M-PESA"? No period. What about "3,400.50. Transaction"? The "." is followed by a space, so no match. Good.
+
+But careful: what about "50.00from"? → "50.00 from". Good.
+
+Hmm, one concern: what if the amount is written as "Ksh1,250.00" and then immediately "sent"? "Ksh1,250.00sent" → the "." is followed by "s" → becomes "Ksh1,250.00 sent". Good.
+
+_find_code:
+```python
+def _find_code(text: str) -> str:
+    match = re.match(r"\s*([A-Za-z0-9]+)", text)
+    return match.group(1) if match else ""
+```
+
+Hmm, but what if the message starts with a lowercase letter? The code is uppercase alphanumeric. Let's just take the first token.
+
+Actually, let me be a bit more careful: the first token might be something like "QWE1RT23YU". Take `text.split()[0]` and strip trailing punctuation.
+
+```python
+def _find_code(text: str) -> str:
+    for token in text.split():
+        token = token.strip(".,:;-")
+        if token:
+            return token
+    return ""
+```
+
+Hmm, that returns the first non-empty token. But what if the first token is a word like "Confirmed"? No, the code comes first.
+
+Hmm, but actually there's a subtlety: what if the message has a leading marker? The spec says "the code at the start of the message". So first token.
+
+Let me use a regex that matches an alphanumeric token of length >= 4? Hmm, over-engineering. Let's just take the first token.
+
+Actually, let me reconsider: maybe I should validate that the first token looks like a transaction code (alphanumeric, typically 8-12 chars). But the spec just says "the code at the start of the message". I'll take the first token.
+
+_find_amount:
+```python
+def _find_amount(text: str) -> Tuple[float, int]:
+    """Return the transaction amount and the index just after it."""
+    for match in _AMOUNT_RE.finditer(text):
+        lead = text[max(0, match.start() - 24):match.start()].lower()
+        if any(word in lead for word in ("cost", "balance", "fee", "charge")):
+            continue
+        return _to_float(match.group(1)), match.end()
+    return 0.0, 0
+```
+
+Hmm, "Transaction cost, Ksh23.00" — the 24 chars before "Ksh23.00" are "Transaction cost, " which contains "cost". Good.
+
+But wait — there's a subtle issue. What if the transaction amount appears and the preceding text happens to contain "cost"? Unlikely.
+
+Hmm, but there's another issue: what if the message has no "Transaction cost" and no "balance"? Then the first amount is the transaction amount. Good.
+
+But hold on — what about the balance? "New M-PESA balance is Ksh3,400.50." The 24 chars before "Ksh3,400.50" are "M-PESA balance is " which contains "balance". Good.
+
+_find_balance:
+```python
+def _find_balance(text: str) -> float:
+    match = _BALANCE_RE.search(text)
+    if match:
+        return _to_float(match.group(1))
+    return 0.0
+```
+
+Hmm, but what if there's no "balance is" phrasing? Fallback: maybe the last amount? Let's add a fallback: if no balance marker, return 0.0. Or maybe search for "balance" followed by an amount.
+
+Let me make _BALANCE_RE more flexible:
+```python
+_BALANCE_RE = re.compile(r"balance\s*(?:is|:)?\s*" + _MONEY, re.IGNORECASE)
+```
+
+Hmm, "New M-PESA balance is Ksh3,400.50" → "balance is Ksh3,400.50". The regex `balance\s*(?:is|:)?\s*K?sh...` matches "balance is Ksh3,400.50". Good.
+
+_find_date:
+```python
+def _find_date(text: str) -> str:
+    match = _DATE_RE.search(text)
+    return match.group(1) if match else ""
+```
+
+Hmm, "on 3/12/26 at 2:15 PM" → the date is "3/12/26". Good.
+
+But careful: what if the time is "2:15 PM"? The regex `\d{1,2}/\d{1,2}/\d{2,4}` requires slashes, so "2:15" won't match. Good.
+
+_find_party:
+```python
+def _find_party(text: str, amount_end: int) -> str:
+    rest = text[amount_end:]
+    # The party is everything between the amount and the date/time or the
+    # balance/cost markers.
+    rest = re.split(
+        r"\s+(?:on|at)\s+\d|\s+New\s+M-?PESA\s+balance|\s+Transaction\s+cost\b",
+        rest,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    ...
+```
+
+Hmm, careful: `re.split` with a pattern that has no capture group returns the text before the first match. Good.
+
+But wait: what if the party name contains "on" followed by a digit? Unlikely.
+
+Then:
+```python
+    # Drop the leading preposition and any phone/till/agent numbers.
+    rest = re.sub(r"^(?:to|from|for|with|at|via|through|in|on)\b[\s,:\-]*", "", rest, flags=re.IGNORECASE)
+    tokens = [t for t in rest.split() if any(ch.isalpha() for ch in t)]
+    return " ".join(tokens).strip(" .,-:")
+```
+
+Hmm, `any(ch.isalpha() for ch in t)` — this drops tokens with no letters, like "-" and "0700000001". Good.
+
+Wait, but "0700000001" has no letters → dropped. Good. "-" has no letters → dropped. Good.
+
+Let me trace through the examples:
+
+1. "QWE1RT23YU Confirmed. Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM. New M-PESA balance is Ksh3,400.50. Transaction cost, Ksh23.00."
+
+_normalise: "Confirmed. Ksh" — the "." is followed by a space, so no change. Good.
+
+_find_amount: first amount match. The text starts with "QWE1RT23YU Confirmed. Ksh1,250.00...". The regex `(?:KES|Ksh)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)` with IGNORECASE.
+
+Hmm, wait. "QWE1RT23YU" — does the regex match anything here? It requires "Ksh" or "KES" (case-insensitive). "QWE1RT23YU" doesn't contain "Ksh" or "KES". Hmm, "KES" — no. OK.
+
+Actually wait, with IGNORECASE, "Ksh" matches "Ksh", "ksh", "KSH", "kSh". And "KES" matches "KES", "kes", "Kes", etc.
+
+In "QWE1RT23YU Confirmed. Ksh1,250.00 sent to...", the first "Ksh" is at "Ksh1,250.00". The preceding 24 chars: "Confirmed. " — wait, let me count. "Confirmed. " is 11 chars. The 24 chars before "Ksh" would be "U Confirmed. " plus more. Let's see: the text is "QWE1RT23YU Confirmed. Ksh1,250.00...". The position of "Ksh" — "QWE1RT23YU Confirmed. " is 21 chars. So the 24 chars before are "1RT23YU Confirmed. " (roughly). Does it contain "cost", "balance", "fee", "charge"? No. Good.
+
+So amount = 1250.0, amount_end = position after "Ksh1,250.00".
+
+_find_party: rest = " sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM. New M-PESA balance is Ksh3,400.50. Transaction cost, Ksh23.00."
+
+Split at `\s+(?:on|at)\s+\d` — the first match is " on 3". So rest = " sent to JANE WANJIKU 0700000001".
+
+Hmm wait, but "at 2:15" also matches `\s+at\s+\d`. The first match in the string is " on 3" (since "on" comes before "at"). Good.
+
+Then strip leading preposition: "sent" is not in the list... wait, rest starts with " sent to JANE...". Hmm, the leading preposition regex `^(?:to|from|for|with|at|via|through|in|on)\b` — "sent" doesn't match. So rest stays "sent to JANE WANJIKU 0700000001".
+
+Hmm, that's a problem. The word "sent" is a verb, not a preposition. Let me reconsider.
+
+Actually, the structure is: "<amount> <verb> <preposition> <party>". So after the amount, we have "sent to JANE WANJIKU 0700000001". We need to strip "sent to" → "JANE WANJIKU 0700000001".
+
+Hmm, so I need to strip the verb too. Let me add the verbs to the leading-strip regex:
+
+```python
+rest = re.sub(r"^(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|deposited|to|from|for|with|at|via|through|in|on)\b[\s,:\-]*", "", rest, flags=re.IGNORECASE)
+```
+
+Hmm, but this is getting hacky. Let me think differently.
+
+Alternative: the party is the text between the preposition ("to"/"from") and the date marker. So:
+
+```python
+rest = text[amount_end:]
+# find the preposition
+m = re.search(r"\b(?:to|from|for|with|at|via)\b\s+", rest, re.IGNORECASE)
+if m:
+    rest = rest[m.end():]
+```
+
+Hmm, but "at" could appear in a name? Unlikely.
+
+Actually, let me reconsider. The cleanest approach: the party is the text after the amount, up to the date marker, with the leading verb+preposition removed.
+
+Let me use a more targeted approach:
+
+```python
+_PARTY_LEAD = re.compile(
+    r"^(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|"
+    r"deposited|charged|to|from|for|with|at|via|through|in|on)\b[\s,:\-]*",
+    re.IGNORECASE,
+)
+```
+
+Hmm, but this only strips one leading word. "sent to JANE" → strips "sent " → "to JANE" → then we need to strip "to " too. So I need a loop or a pattern that matches multiple.
+
+Let me use:
+```python
+rest = re.sub(r"^(?:(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|deposited|charged|to|from|for|with|at|via|through|in|on)\b[\s,:\-]*)+", "", rest, flags=re.IGNORECASE)
+```
+
+With the `+` at the end of the group, it strips repeated leading words. "sent to JANE WANJIKU 0700000001" → strips "sent " then "to " → "JANE WANJIKU 0700000001". 
+
+Hmm, but wait: "received" — in "You have received Ksh500.00 from JOHN OTIENO", the text after the amount is " from JOHN OTIENO 0700000002 on 4/12/26...". Strip "from " → "JOHN OTIENO 0700000002". Good.
+
+"paid to KPLC PREPAID." → strip "paid " then "to " → "KPLC PREPAID.". Good.
+
+"from 100200 - WESTLANDS AGENT" → strip "from " → "100200 - WESTLANDS AGENT" → remove numeric tokens → "WESTLANDS AGENT". Good.
+
+OK, this works. But I'm a bit worried about the `+` with the alternation. Let me test mentally: `(?:(?:sent|to)\b[\s,:\-]*)+` on "sent to JANE" — first iteration matches "sent " (with the trailing space via `[\s,:\-]*`), second iteration matches "to ", then "JANE" doesn't match. Good.
+
+Hmm, but there's a risk: what if the party name starts with a word in the list? E.g., "paid to ATMs"? Edge case, ignore.
+
+Actually, let me reconsider the whole approach. Maybe a cleaner design is to use a single comprehensive regex per message type. But the four formats have different structures, and the spec wants a general parser.
+
+Let me reconsider: maybe I should use a more explicit approach with named groups for each known pattern, plus a generic fallback.
+
+Actually, I think the current approach is reasonable. Let me refine it.
+
+Let me also reconsider: should I strip the verb? The spec says "the name of the other person, business or agent, as a string, without any phone number, till number or agent number, and without a trailing period." So the party is just the name.
+
+Let me write the final code:
+
+```python
+"""Parse M-Pesa confirmation SMS messages into structured data."""
+
+from __future__ import annotations
+
+import re
+from typing import Dict, Tuple
+
+__all__ = ["parse_mpesa_sms"]
+
+
+# --------------------------------------------------------------------------- #
+# Patterns
+# --------------------------------------------------------------------------- #
+
+# A monetary amount, e.g. "Ksh1,250.00" or "ksh 500".
+_MONEY = r"(?:KES|Ksh)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+
+_AMOUNT_RE = re.compile(_MONEY, re.IGNORECASE)
+
+_BALANCE_RE = re.compile(r"balance\s*(?:is|:)?\s*" + _MONEY, re.IGNORECASE)
+
+_DATE_RE = re.compile(r"\b([0-3]?\d/[0-3]?\d/\d{2,4})\b")
+
+# Words that introduce (or precede) the name of the other party.
+_LEAD = (
+    r"(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|"
+    r"deposited|charged|to|from|for|with|at|via|through|in|on)"
+)
+
+_PARTY_LEAD_RE = re.compile(r"^(?:" + _LEAD + r")\b[\s,:\-]*", re.IGNORECASE)
+
+# Markers that end the "party" part of the message.
+_PARTY_STOP_RE = re.compile(
+    r"\s+(?:on|at)\s+\d|\s+New\s+M-?PESA\s+balance|\s+Transaction\s+cost\b",
+    re.IGNORECASE,
+)
+
+
+# --------------------------------------------------------------------------- #
+# Helpers
+# --------------------------------------------------------------------------- #
+
+def _normalise(text: str) -> str:
+    """Collapse whitespace and separate glued words such as "Confirmed.on"."""
+    text = re.sub(r"\.([A-Za-z])", r". \1", text)
+    return " ".join(text.split())
+
+
+def _to_float(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def _is_name(token: str) -> bool:
+    return any(ch.isalpha() for ch in token)
+
+
+# --------------------------------------------------------------------------- #
+# Public API
+# --------------------------------------------------------------------------- #
+
+def parse_mpesa_sms(sms: str) -> dict:
+    """Return the structured details of a single M-Pesa confirmation SMS."""
+    if not isinstance(sms, str):
+        raise TypeError("sms must be a string")
+
+    text = _normalise(sms)
+
+    amount, amount_end = _find_amount(text)
+
+    return {
+        "transaction_code": _find_code(text),
+        "amount": amount,
+        "party": _find_party(text, amount_end),
+        "date": _find_date(text),
+        "balance": _find_balance(text),
+    }
+```
+
+Hmm, I need to define the private functions. Let me write them.
+
+```python
+def _find_code(text: str) -> str:
+    """The transaction code is the first token of the message."""
+    for token in text.split():
+        token = token.strip(".,:;-")
+        if token:
+            return token
+    return ""
+```
+
+Hmm, but what if the first token is a word? The spec says the code is at the start. Fine.
+
+Actually, let me be a bit more careful. What if the message is "QWE1RT23YU Confirmed. ..."? The first token is "QWE1RT23YU". Good.
+
+```python
+def _find_amount(text: str) -> Tuple[float, int]:
+    """Return the transaction amount and the index just after it.
+
+    The fee ("Transaction cost, ...") and the balance ("New M-PESA balance
+    is ...") are never the transaction amount, so they are skipped.
+    """
+    for match in _AMOUNT_RE.finditer(text):
+        lead = text[max(0, match.start() - 24):match.start()].lower()
+        if any(word in lead for word in ("cost", "balance", "fee", "charge")):
+            continue
+        return _to_float(match.group(1)), match.end()
+    return 0.0, 0
+```
+
+Hmm, wait. There's a subtle issue: what if the transaction amount is the first amount but the preceding text contains "cost"? E.g., "Transaction cost, Ksh23.00" — the 24 chars before "Ksh23.00" are "Transaction cost, " which contains "cost". So it's skipped. Good.
+
+But what if the message is "You have received Ksh500.00 from JOHN OTIENO"? The 24 chars before "Ksh500.00" are "You have received " — no "cost"/"balance". Good.
+
+```python
+def _find_balance(text: str) -> float:
+    match = _BALANCE_RE.search(text)
+    if match:
+        return _to_float(match.group(1))
+    return 0.0
+```
+
+Hmm, but what if there's no "balance" marker? Return 0.0. Or maybe fall back to the last amount? Let's add a fallback: if no balance marker, maybe search for the last amount in the message? Hmm, risky. Let's just return 0.0.
+
+Actually, let me add a fallback: if no "balance" marker, look for the last amount that isn't the cost. Hmm, over-engineering. Let's keep 0.0.
+
+Hmm, but actually, maybe I should make the balance regex more flexible. What if the message says "New M-PESA balance is Ksh3,400.50"? The regex `balance\s*(?:is|:)?\s*K?sh...` matches. Good.
+
+What if it says "Your new M-Pesa balance is Ksh3,400.50"? Also matches.
+
+```python
+def _find_date(text: str) -> str:
+    match = _DATE_RE.search(text)
+    return match.group(1) if match else ""
+```
+
+```python
+def _find_party(text: str, amount_end: int) -> str:
+    """The name of the other party, without numbers or a trailing period."""
+    rest = text[amount_end:]
+
+    # Everything up to the date/time or the balance/cost markers is the party.
+    rest = _PARTY_STOP_RE.split(rest, maxsplit=1, flags=re.IGNORECASE)[0]
+
+    # Drop the leading verb/preposition ("sent to", "from", ...).
+    rest = _PARTY_LEAD_RE.sub("", rest, count=1)  # hmm, need to repeat
+```
+
+Hmm, `_PARTY_LEAD_RE.sub` with count=1 only strips one word. I need to strip repeatedly. Let me use a loop or a pattern with `+`.
+
+Let me redefine:
+```python
+_PARTY_LEAD_RE = re.compile(
+    r"^(?:(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|"
+    r"deposited|charged|to|from|for|with|at|via|through|in|on)\b[\s,:\-]*)+",
+    re.IGNORECASE,
+)
+```
+
+With the `+` after the group, it strips repeated leading words. Good.
+
+Then:
+```python
+    tokens = [t for t in rest.split() if _is_name(t)]
+    return " ".join(tokens).strip(" .,-:")
+```
+
+Hmm, `_is_name` returns True if the token has at least one letter. So "0700000001" → False (no letters) → dropped. "-" → False → dropped. Good.
+
+Wait, but what about a token like "3/12/26"? It has no letters → dropped. But that's part of the date, which is already cut off.
+
+Let me trace through example 4 (withdraw):
+"POI9UY87TR Confirmed.on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."
+
+_normalise: "Confirmed.on" → "Confirmed. on". So text = "POI9UY87TR Confirmed. on 7/12/26 at 11:20 AM Withdraw Ksh1,000.00 from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."
+
+_find_amount: first amount match. The regex requires "Ksh" or "KES". The first "Ksh" is at "Ksh1,000.00". The 24 chars before: "11:20 AM Withdraw " — no "cost"/"balance". Good. amount = 1000.0, amount_end = after "Ksh1,000.00".
+
+_find_party: rest = " from 100200 - WESTLANDS AGENT New M-PESA balance is Ksh800.00. Transaction cost, Ksh29.00."
+
+_PARTY_STOP_RE.split: the pattern `\s+New\s+M-?PESA\s+balance` matches " New M-PESA balance". So rest = " from 100200 - WESTLANDS AGENT".
+
+Hmm wait, but the pattern also has `\s+(?:on|at)\s+\d` as an alternative. Does " from 100200" match? "from" is not "on" or "at". Hmm, but wait — the alternation is `\s+(?:on|at)\s+\d`. In " from 100200 - WESTLANDS AGENT", is there " on <digit>" or " at <digit>"? No. Good.
+
+So rest = " from 100200 - WESTLANDS AGENT".
+
+_PARTY_LEAD_RE: strips "from " → "100200 - WESTLANDS AGENT". Hmm, wait. The regex is `^(?:(?:...|from|...)\b[\s,:\-]*)+`. It matches "from " (with the trailing space). Then the next iteration: "100200" — does it match any of the alternatives? "100200" is not in the list. So the `+` stops. rest = "100200 - WESTLANDS AGENT".
+
+tokens = ["100200", "-", "WESTLANDS", "AGENT"] → filter by _is_name: "100200" has no letters → dropped. "-" has no letters → dropped. "WESTLANDS" → kept. "AGENT" → kept.
+
+party = "WESTLANDS AGENT". 
+
+Now let me trace example 3 (till):
+"ASD7FG89HJ Confirmed. Ksh2,000.00 paid to KPLC PREPAID. on 5/12/26 at 6:40 PM. New M-PESA balance is Ksh1,100.25. Transaction cost, Ksh34.00."
+
+_normalise: no glued words. text unchanged.
+
+_find_amount: first "Ksh" is at "Ksh2,000.00". The 24 chars before: "Confirmed. " — wait, "ASD7FG89HJ Confirmed. " is 21 chars. So the 24 chars before "Ksh" are "7FG89HJ Confirmed. " roughly. No "cost"/"balance". Good. amount = 2000.0, amount_end = after "Ksh2,000.00".
+
+_find_party: rest = " paid to KPLC PREPAID. on 5/12/26 at 6:40 PM. New M-PESA balance is Ksh1,100.25. Transaction cost, Ksh34.00."
+
+_PARTY_STOP_RE.split: the pattern `\s+(?:on|at)\s+\d` — the first match is " on 5". So rest = " paid to KPLC PREPAID.".
+
+Hmm wait, but "paid to KPLC PREPAID. on 5/12/26" — the "." is before " on". So rest = " paid to KPLC PREPAID.".
+
+_PARTY_LEAD_RE: strips "paid " then "to " → "KPLC PREPAID.".
+
+tokens = ["KPLC", "PREPAID."] → _is_name: both have letters → kept.
+
+party = "KPLC PREPAID." → strip(" .,-:") → "KPLC PREPAID". 
+
+Now the till number example: "paid to NAIVAS SUPERMARKET 123456 on 5/12/26". rest after split = " paid to NAIVAS SUPERMARKET 123456". Strip "paid to " → "NAIVAS SUPERMARKET 123456". tokens = ["NAIVAS", "SUPERMARKET", "123456"] → "123456" has no letters → dropped. party = "NAIVAS SUPERMARKET". 
+
+Now let me also double-check the date regex. "on 3/12/26 at 2:15 PM" → `\b([0-3]?\d/[0-3]?\d/\d{2,4})\b` matches "3/12/26". Good.
+
+Hmm, but what about "at 2:15 PM"? The regex requires slashes, so no match. Good.
+
+But wait, what if the date is written as "3/12/26" and the time as "2:15 PM"? The regex `\d{1,2}/\d{1,2}/\d{2,4}` matches "3/12/26". Good.
+
+Now, one more consideration: the spec says "the date exactly as written in the message (for example "3/12/26")". So return the date string as-is. Good.
+
+Let me now also think about whether `_DATE_RE` could match something else. E.g., "0700000001" — no slashes. Good.
+
+Now, let me reconsider the `_find_amount` function. There's a subtle issue: what if the message has no "Ksh" prefix? E.g., "Ksh" is always present per the spec. Fine.
+
+Hmm, but what about the case where the amount is written as "KES 500.00"? The regex handles it.
+
+Let me also consider: what if the amount has no decimal, e.g., "Ksh500"? The regex `([0-9][0-9,]*(?:\.[0-9]{1,2})?)` matches "500". Good.
+
+Now, let me reconsider the `_find_amount` skip logic. The 24-char lookbehind: what if the transaction amount is preceded by "cost"? E.g., "Transaction cost, Ksh23.00" — the 24 chars before "Ksh23.00" are "Transaction cost, " which contains "cost". So it's skipped. Good.
+
+But what if the message is "New M-PESA balance is Ksh3,400.50"? The 24 chars before "Ksh3,400.50" are "M-PESA balance is " which contains "balance". Good.
+
+Hmm, but there's a risk: what if the transaction amount is the first amount and the preceding 24 chars happen to contain "cost"? E.g., "...cost Ksh500.00..." — but that would be the cost, not the transaction amount. Fine.
+
+OK, I think the design is solid. Let me now write the final module.
+
+Actually, wait. Let me reconsider the `_find_amount` return of `amount_end`. I use it to find the party. But what if the amount is 0.0 (no match)? Then amount_end = 0, and the party would be the whole text. Hmm, edge case. Let's handle: if no amount found, return 0.0 and amount_end = 0. Then _find_party would parse the whole text. That's a degenerate case; fine.
+
+Let me also add a fallback for the party: if the rest is empty, return "".
+
+Now, let me also think about whether I should use `Dict[str, ...]` type hints. The spec says `-> dict`. I'll use `Dict[str, Any]` or just `dict`. Let me use `dict` for simplicity, or `Dict[str, Any]`.
+
+Let me write the final code.
+
+```python
+"""Parse a single M-Pesa confirmation SMS into structured data.
+
+The parser understands the four message shapes produced by the M-Pesa
+service:
+
+* sent to a person,
+* received from a person,
+* paid to a paybill or till,
+* withdrawn from an agent.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, List, Tuple
+
+__all__ = ["parse_mpesa_sms"]
+
+
+# --------------------------------------------------------------------------- #
+# Patterns
+# --------------------------------------------------------------------------- #
+
+# A monetary amount, e.g. "Ksh1,250.00" or "ksh 500".
+_MONEY = r"(?:KES|Ksh)\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+
+_AMOUNT_RE = re.compile(_MONEY, re.IGNORECASE)
+
+_BALANCE_RE = re.compile(r"balance\s*(?:is|:)?\s*" + _MONEY, re.IGNORECASE)
+
+_DATE_RE = re.compile(r"\b([0-3]?\d/[0-3]?\d/\d{2,4})\b")
+
+# Words that introduce the name of the other party.
+_LEAD = (
+    r"(?:sent|received|paid|withdrawn|withdraw|transferred|bought|spent|"
+    r"deposited|charged|to|from|for|with|at|via|through|in|on)"
+)
+
+_PARTY_LEAD_RE = re.compile(
+    r"^(?:" + _LEAD + r")\b[\s,:\-]*",
+    re.IGNORECASE,
+)
+
+# Markers that end the "party" part of the message.
+_PARTY_STOP_RE = re.compile(
+    r"\s+(?:on|at)\s+\d|\s+New\s+M-?PESA\s+balance|\s+Transaction\s+cost\b",
+    re.IGNORECASE,
+)
+```
+
+Hmm, wait. `_PARTY_LEAD_RE` with the `+` — I need to add the `+` after the group. Let me restructure:
+
+```python
+_PARTY_LEAD_RE = re.compile(
+    r"^(?:(?:" + _LEAD + r")\b[\s,:\-]*)+",
+    re.IGNORECASE,
+)
+```
+
+Hmm, but `_LEAD` already has a non-capturing group. So `(?:(?:...)\b[\s,:\-]*)+`. Let me just write it out.
+
+Actually, let me simplify by defining `_LEAD` without the outer group:
+
+```python
+_LEAD = (
+    r"sent|received|paid|withdrawn|withdraw|transferred|bought|spent|"
+    r"deposited|charged|to|from|for|with|at|via|through|in|on"
+)
+
+_PARTY_LEAD_RE = re.compile(
+    r"^(?:(?:" + _LEAD + r")\b[\s,:\-]*)+",
+    re.IGNORECASE,
+)
+```
+
+Good.
+
+Now, one concern: the `_PARTY_LEAD_RE` would strip "on" from "on 3/12/26"? No, because the date is already cut off by `_PARTY_STOP_RE`.
+
+Hmm, but wait: what if the party name starts with "on"? E.g., "paid to ONDIEK"? Then "ON" would be stripped. Edge case, ignore.
+
+Let me now write the helper functions and the public API.
+
+Actually, let me reconsider one more time whether the `_find_amount` skip logic is robust. Consider a message like:
+
+"QWE1RT23YU Confirmed. Ksh1,250.00 sent to JANE WANJIKU 0700000001 on 3/12/26 at 2:15 PM. New M-PESA balance is Ksh3,400.50. Transaction cost, Ksh23.00."
+
+The amounts in order: "Ksh1,250.00" (transaction), "Ksh3,400.50" (balance), "Ksh23.00" (cost).
+
+The first match is "Ksh1,250.00". The 24 chars before: "U Confirmed. " — wait, let me count. "QWE1RT23YU Confirmed. " — "QWE1RT23YU" is 10 chars,

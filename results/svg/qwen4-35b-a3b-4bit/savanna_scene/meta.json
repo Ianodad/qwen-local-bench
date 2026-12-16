@@ -1,0 +1,19 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "prompt": "savanna_scene",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 7514,
+ "total_s": 158.74750462500378,
+ "ttft_s": 0.1783022079616785,
+ "gen_tps": 47.3868774508208,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 6004,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 9318,
+ "svg_sha256": "49681c3d574021dd",
+ "raw_sha256": "a776d436e9eda155",
+ "time": "2026-12-09 19:22:36 EAT"
+}

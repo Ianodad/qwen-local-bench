@@ -1,0 +1,289 @@
+We need an SVG analog clock showing 3:45.
+
+At 3:45:
+- Minute hand points to 45 minutes = 270 degrees from 12 (i.e., pointing to 9 on the dial, the "45" position).
+- Hour hand: 3:45 → hour hand is 3 + 45/60 = 3.75 hours. Each hour = 30 degrees. So 3.75 × 30 = 112.5 degrees from 12.
+
+Let me set up a coordinate system. Center at (250, 250), radius 200.
+
+Angles: 12 o'clock is up (negative y). For an angle θ measured clockwise from 12, position = (cx + r·sin θ, cy − r·cos θ).
+
+Minute hand at 45 min → θ = 270°. sin 270 = −1, cos 270 = 0. So position = (cx − r, cy) → pointing to the left (9 o'clock direction). Correct.
+
+Hour hand at θ = 112.5°. sin 112.5 = 0.92388, cos 112.5 = −0.38268. So position = (cx + 0.92388r, cy + 0.38268r) → down-right. That's between 3 and 4, closer to 4. Correct.
+
+Let me build the SVG.
+
+viewBox="0 0 500 500"
+
+Circle face: cx=250, cy=250, r=200, fill white, stroke black, stroke-width 8.
+
+Hour marks: 12 marks. I'll draw tick marks at each hour, and numbers 1-12.
+
+Numbers: place at radius 160.
+
+Let me compute positions for numbers. For hour h, angle θ = h×30. Position = (250 + 160 sin θ, 250 − 160 cos θ).
+
+- 12: θ=0 → (250, 90)
+- 1: θ=30 → sin=0.5, cos=0.866 → (330, 111.4)
+- 2: θ=60 → sin=0.866, cos=0.5 → (388.6, 170)
+- 3: θ=90 → (410, 250)
+- 4: θ=120 → sin=0.866, cos=−0.5 → (388.6, 330)
+- 5: θ=150 → sin=0.5, cos=−0.866 → (330, 388.6)
+- 6: θ=180 → (250, 410)
+- 7: θ=210 → sin=−0.5, cos=−0.866 → (170, 388.6)
+- 8: θ=240 → (111.4, 330)
+- 9: θ=270 → (90, 250)
+- 10: θ=300 → (111.4, 170)
+- 11: θ=330 → (170, 111.4)
+
+Text anchor middle, dominant-baseline central (or use dy).
+
+Hour hand: length ~110, pointing at 112.5°.
+Tip: (250 + 110×0.92388, 250 + 110×0.38268) = (250+101.6, 250+42.1) = (351.6, 292.1)
+
+Minute hand: length ~160, pointing at 270° → tip at (250−160, 250) = (90, 250).
+
+I'll draw hands as lines with round caps, or as polygons. Let's use lines with stroke-linecap="round".
+
+Hour hand: stroke-width 12, from center to tip.
+Minute hand: stroke-width 8.
+
+Also add a center hub circle.
+
+Let me also add minute tick marks maybe. Keep it clean.
+
+Let me write the SVG.
+
+For the hour hand, I could make it a tapered polygon but a line is fine. Let me make it slightly nicer with a polygon shape.
+
+Actually, let me use a group with rotation transform for simplicity and correctness.
+
+<g transform="rotate(112.5 250 250)"> for hour hand pointing up then rotated. A line from (250,250) to (250, 140) rotated by 112.5 gives the correct position. Yes.
+
+Similarly minute hand: rotate(270 250 250), line from (250,250) to (250, 90).
+
+That's clean. Let me do that.
+
+Hour hand length: 250−140 = 110. Good.
+Minute hand length: 250−90 = 160. Good.
+
+Let me write it out.
+
+I'll add a subtle inner circle and maybe a brand-less design.
+
+Let me produce final SVG.
+
+Also add tick marks: 60 minute ticks would be nice but let's do 12 major ticks plus maybe minor. I'll do 12 major ticks (rectangles) and 48 minor... that's a lot of elements. Let me just do 12 major ticks and numbers, plus a thin minute track circle.
+
+Actually let me generate the ticks with a loop-like repetition written out. 60 ticks is a lot of text. I'll do 12 major ticks.
+
+Let me write:
+
+Major ticks at radius 185 to 200 (inside the rim). Actually rim is at r=200 with stroke-width 8, so inner edge ~196. Ticks from r=178 to r=194.
+
+For hour h, angle θ=30h. Tick line from (250 + 178 sinθ, 250 − 178 cosθ) to (250 + 194 sinθ, 250 − 194 cosθ).
+
+Using rotate transform: <line x1="250" y1="72" x2="250" y2="56" transform="rotate(30 250 250)"/> — wait, y=250−178=72, y=250−194=56. Hmm, 56 is outside the circle (r=200 means top at y=50). Let me recompute: r=194 → y = 250−194 = 56. And r=178 → y=72. So tick from y=72 to y=56. The circle top is at y=50 (r=200). So ticks between r=178 and 194 are inside. Good.
+
+Numbers at radius 150? Let me use 152 to be inside the ticks. Hmm, ticks inner edge at r=178. Numbers at r=150.
+
+Let me recompute number positions with r=150:
+- 12: (250, 100)
+- 1: (250+75, 250−129.9) = (325, 120.1)
+- 2: (250+129.9, 250−75) = (379.9, 175)
+- 3: (400, 250)
+- 4: (379.9, 325)
+- 5: (325, 379.9)
+- 6: (250, 400)
+- 7: (175, 379.9)
+- 8: (120.1, 325)
+- 9: (100, 250)
+- 10: (120.1, 175)
+- 11: (175, 120.1)
+
+Font size ~34, font-family sans-serif (generic, allowed since no external fonts).
+
+Text baseline: use text-anchor="middle" and dominant-baseline="central". Some renderers don't support dominant-baseline well but most do. Alternatively use dy="0.35em" with y adjusted. I'll use dominant-baseline="central" plus also it's fine.
+
+Hmm, to be safe, I'll use text-anchor="middle" and dominant-baseline="central". Most SVG renderers support it.
+
+Let me write the final code.
+
+Also add a small "3:45" digital? Not required. Keep it.
+
+Let me write it.
+
+Final SVG:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Analog clock showing 3:45">
+  <defs>
+    <radialGradient id="face" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="85%" stop-color="#f7f7f2"/>
+      <stop offset="100%" stop-color="#e6e6dd"/>
+    </radialGradient>
+  </defs>
+
+  <!-- outer bezel -->
+  <circle cx="250" cy="250" r="228" fill="#2b2b2b"/>
+  <circle cx="250" cy="250" r="212" fill="#8a8a8a"/>
+  <!-- face -->
+  <circle cx="250" cy="250" r="200" fill="url(#face)" stroke="#2b2b2b" stroke-width="4"/>
+
+  <!-- minute track -->
+  <circle cx="250" cy="250" r="170" fill="none" stroke="#c9c9c0" stroke-width="1.5"/>
+
+  <!-- hour ticks -->
+  <g stroke="#2b2b2b" stroke-width="7" stroke-linecap="butt">
+    ... 12 lines with rotate
+  </g>
+  ...
+```
+
+Wait, ticks from r=178 to 194: y from 72 to 56. But the face circle r=200 with stroke 4. Fine.
+
+Hmm, but I set minute track circle at r=170. Ticks inner at 178. OK.
+
+Let me write out all 12 ticks with rotate transforms.
+
+Then numbers.
+
+Then hands.
+
+Let me finalize.
+
+For the hour hand I'll make a nice shape: a polygon. But rotation transform on a group works.
+
+Hour hand group:
+<g transform="rotate(112.5 250 250)">
+  <path d="M250 140 L258 250 L250 268 L242 250 Z" ... />
+</g>
+
+Hmm, let me design: hour hand as a tapered shape. Points: tip at (250, 140) [r=110], widening. Actually a classic spade hand. Let me keep it simple: a rounded rectangle-ish line.
+
+I'll use:
+- Hour hand: line from (250,262) to (250,140), stroke-width 13, linecap round. The tail extends 12 past center.
+- Minute hand: line from (250,262) to (250,90), stroke-width 9, linecap round.
+
+Wait minute hand length 160 → tip at y=90. Tail to y=262.
+
+Hmm, minute hand tip at r=160, and numbers at r=150. The minute hand would overlap the numbers. Let me shorten minute hand to r=155 and numbers at r=145? Or make numbers at r=152 and minute hand tip at r=168 (just inside the minute track at 170).
+
+Let me restructure: numbers at radius 148, minute hand tip at r=172 (pointing to the minute track). Hmm, then minute hand overlaps numbers region.
+
+Standard clocks: numbers inside, hands over them. It's fine — hands are drawn on top. Let me put numbers at r=150 and minute hand tip at r=170. The hand will cross over the numbers, which is normal for a real clock.
+
+Actually to make the reading clearer, maybe make the minute hand tip reach r=172 and numbers at r=145. Fine.
+
+Let me just go with:
+- ticks: r 178→194
+- numbers: r=148
+- minute hand: tip r=170
+- hour hand: tip r=112
+
+Good.
+
+Number positions at r=148:
+- 12: (250, 102)
+- 1: (250+74, 250−128.17) = (324, 121.8)
+- 2: (374, 176)
+- 3: (398, 250)
+- 4: (374, 324)
+- 5: (324, 378.2)
+- 6: (250, 398)
+- 7: (176, 378.2)
+- 8: (126, 324)
+- 9: (102, 250)
+- 10: (126, 176)
+- 11: (176, 121.8)
+
+Let me verify: 148 × sin30 = 74, 148 × cos30 = 128.17. Yes.
+
+Font size 32.
+
+Now write it all out.
+
+I'll also add a small label maybe not.
+
+Let me write the final answer.
+
+One more consideration: the hour hand at 112.5° — with rotate(112.5 250 250) applied to a line pointing up. Rotating clockwise by 112.5° in SVG (y-down, positive rotation = clockwise). Yes, SVG rotate positive = clockwise. Good.
+
+Minute hand: rotate(270 250 250) → points left. Good.
+
+Let me write.</think>```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Analog wall clock showing exactly 3:45">
+  <defs>
+    <radialGradient id="faceGrad" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#f8f8f3"/>
+      <stop offset="100%" stop-color="#e4e4da"/>
+    </radialGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a5a5a"/>
+      <stop offset="50%" stop-color="#2b2b2b"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+
+  <!-- bezel / case -->
+  <circle cx="250" cy="250" r="232" fill="url(#bezel)"/>
+  <circle cx="250" cy="250" r="214" fill="#9a9a92"/>
+
+  <!-- clock face -->
+  <circle cx="250" cy="250" r="200" fill="url(#faceGrad)" stroke="#2b2b2b" stroke-width="4"/>
+
+  <!-- inner minute track ring -->
+  <circle cx="250" cy="250" r="172" fill="none" stroke="#cfcfc6" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="196" fill="none" stroke="#cfcfc6" stroke-width="1.5"/>
+
+  <!-- hour tick marks -->
+  <g stroke="#2b2b2b" stroke-width="7">
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(0 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(30 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(60 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(90 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(120 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(150 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(180 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(210 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(240 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(270 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(300 250 250)"/>
+    <line x1="250" y1="72" x2="250" y2="56" transform="rotate(330 250 250)"/>
+  </g>
+
+  <!-- hour numbers -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="bold"
+     fill="#2b2b2b" text-anchor="middle" dominant-baseline="central">
+    <text x="250" y="102">12</text>
+    <text x="324" y="122">1</text>
+    <text x="374" y="176">2</text>
+    <text x="398" y="250">3</text>
+    <text x="374" y="324">4</text>
+    <text x="324" y="378">5</text>
+    <text x="250" y="398">6</text>
+    <text x="176" y="378">7</text>
+    <text x="126" y="324">8</text>
+    <text x="102" y="250">9</text>
+    <text x="126" y="176">10</text>
+    <text x="176" y="122">11</text>
+  </g>
+
+  <!-- MINUTE HAND: 45 minutes -> 270 degrees (pointing at the 9 / "45") -->
+  <g transform="rotate(270 250 250)">
+    <line x1="250" y1="266" x2="250" y2="80" stroke="#1a1a1a" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <!-- HOUR HAND: 3:45 -> 3.75 hours -> 112.5 degrees (a quarter of the way from 3 to 4) -->
+  <g transform="rotate(112.5 250 250)">
+    <line x1="250" y1="266" x2="250" y2="138" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  </g>
+
+  <!-- center hub -->
+  <circle cx="250" cy="250" r="13" fill="#2b2b2b"/>
+  <circle cx="250" cy="250" r="5" fill="#cfcfc6"/>
+</svg>
+```

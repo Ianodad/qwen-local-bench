@@ -1,0 +1,14 @@
+{
+ "svg_bytes": 14932,
+ "xml_valid": false,
+ "xml_error": "duplicate attribute: line 8, column 58",
+ "root_is_svg": false,
+ "has_viewbox": false,
+ "viewbox": "",
+ "element_count": 0,
+ "has_script": false,
+ "has_external_ref": false,
+ "has_text": false,
+ "renders": false,
+ "render_error": "browser could not decode the SVG as an image"
+}

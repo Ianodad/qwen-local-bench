@@ -1,0 +1,19 @@
+{
+ "model": "qwen4-35b-a3b-4bit",
+ "prompt": "bar_chart",
+ "max_tokens": 16384,
+ "temp": 0.0,
+ "gen_tokens": 3170,
+ "total_s": 63.37564349989407,
+ "ttft_s": 0.18138545798137784,
+ "gen_tps": 50.16424580511939,
+ "finish_reason": "stop",
+ "token_limit_hit": false,
+ "truncated": false,
+ "thinking_chars": 3083,
+ "extraction": "last fenced block containing <svg",
+ "svg_bytes": 3076,
+ "svg_sha256": "6156ece314893580",
+ "raw_sha256": "e04ee6e5864829c8",
+ "time": "2026-12-09 19:10:26 EAT"
+}

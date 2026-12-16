@@ -1,0 +1,13 @@
+{
+ "scale": "0 = no usable drawing (empty, invalid, not renderable, blank, or unrecognisable as the subject). 1 = recognisable attempt but several required items missing or clearly wrong. 2 = mostly correct, with one or two required items missing or wrong, or the drawing is crude. 3 = every required item present and correct, and the drawing is clean and clearly recognisable. Judge only from the rendered picture. Do not reward length or complexity by itself.",
+ "items": {
+  "icon": "Required: pitched roof, a door, one window, a chimney, flat icon style, house clearly recognisable, parts connected sensibly.",
+  "kenya_flag": "Required: three main horizontal stripes in order black (top), red (middle), green (bottom); thin white stripes (fimbriation) between black/red and red/green; a central red shield with black and white pattern; two crossed spears behind the shield; roughly 3:2 shape.",
+  "pelican_bike": "Required: a pelican (large bill with a pouch, white or grey body, long neck) and a bicycle (two wheels, frame, handlebars, pedals), with the pelican positioned on the bicycle as if riding it. Wheels and frame must look like a bicycle.",
+  "bar_chart": "Required: title text exactly Monthly rainfall in Nairobi (mm); six bars labelled Jan to Jun in that order; values 60, 55, 110, 210, 160, 35 shown; bar heights proportional (Apr tallest, Jun shortest, Mar about half of Apr); y axis with ticks and labels; text readable and not overlapping.",
+  "matatu": "Required: side view minibus shape; colourful painted decoration on the body; windows; a door; a visible driver; two wheels; a registration plate; clearly looks like a minibus taxi, not a car or a bus from the front.",
+  "badge": "Required: circular badge; text KERICHO ROAST present and readable; text Est. 2026 present and readable; coffee cup or bean emblem; no more than 3 colours (ignore white and black outlines); text must stay inside the badge and not overlap the emblem.",
+  "analog_clock": "Required: round face; hour marks or numbers at the 12 positions; hour hand and a visibly longer minute hand; minute hand pointing at 9 (the 45 minute mark, left); hour hand pointing just before 4 (about three quarters of the way from 3 to 4). Wrong time caps the score at 1.",
+  "savanna_scene": "Required: large setting sun low near the horizon with gradient sky; distant snow-capped mountain; at least three layers of hills; flat-topped acacia tree in the foreground; two giraffes of different heights near the tree; flock of birds; grass tufts; overall coherent composition with depth."
+ }
+}

@@ -1,0 +1,22 @@
+start 2026-12-09 18:51:19 EAT
+loaded qwen3.6-35b-a3b-4bit 3.41 s
+icon 932 tok 10.6 s stop last fenced block containing <svg
+kenya_flag 14747 tok 160.7 s stop last fenced block containing <svg
+pelican_bike 3974 tok 57.7 s stop last fenced block containing <svg
+bar_chart 2737 tok 41.1 s stop last fenced block containing <svg
+matatu 7742 tok 107.5 s stop last fenced block containing <svg
+badge 2882 tok 40.1 s stop last fenced block containing <svg
+analog_clock 5569 tok 79.0 s stop last fenced block containing <svg
+savanna_scene 9753 tok 134.7 s stop last fenced block containing <svg
+icon 932 tok 13.6 s stop last fenced block containing <svg
+loaded qwen4-35b-a3b-4bit 6.36 s
+icon 598 tok 14.4 s stop last fenced block containing <svg
+kenya_flag 16384 tok 324.1 s length no answer: thinking hit token limit
+pelican_bike 3446 tok 68.1 s stop last fenced block containing <svg
+bar_chart 3170 tok 63.4 s stop last fenced block containing <svg
+matatu 16384 tok 346.3 s length no answer: thinking hit token limit
+badge 5325 tok 114.8 s stop last fenced block containing <svg
+analog_clock 5170 tok 109.7 s stop last fenced block containing <svg
+savanna_scene 7514 tok 158.7 s stop last fenced block containing <svg
+icon 598 tok 12.0 s stop last fenced block containing <svg
+end 2026-12-09 19:22:48 EAT

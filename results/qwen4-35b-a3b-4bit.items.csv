@@ -1,0 +1,43 @@
+id,category,pass,gen_tokens,seconds,truncated,detail
+math01,math,1,81,1.71,0,"got 80.0 via Answer: line, expected 80"
+math02,math,1,77,1.54,0,"got 630.0 via Answer: line, expected 630"
+math03,math,1,149,2.64,0,"got 100.0 via Answer: line, expected 100"
+math04,math,1,147,2.61,0,"got 290.0 via Answer: line, expected 290"
+math05,math,1,215,4.13,0,"got 20700.0 via Answer: line, expected 20700"
+math06,math,1,344,6.27,0,"got 7.0 via Answer: line, expected 7"
+math07,math,1,269,4.99,0,"got 14.0 via Answer: line, expected 14"
+math08,math,1,187,3.63,0,"got 162.0 via Answer: line, expected 162"
+math09,math,1,214,4.27,0,"got 869.0 via Answer: line, expected 869"
+math10,math,1,147,3.05,0,"got 2.4 via Answer: line, expected 2.4"
+code01,code,1,66,1.39,0,pass
+code02,code,1,542,10.55,0,pass
+code03,code,1,144,2.85,0,pass
+code04,code,1,267,5.18,0,pass
+code05,code,1,263,5.19,0,pass
+code06,code,1,545,11.03,0,pass
+code07,code,1,616,12.09,0,pass
+code08,code,1,192,3.88,0,pass
+inst01,instruction,1,80,1.68,0,3 non-empty lines
+inst02,instruction,1,53,1.21,0,lowercase=True
+inst03,instruction,1,63,1.55,0,"parsed {'city': 'Nairobi', 'country': 'Kenya'}"
+inst04,instruction,1,150,3.38,0,12 words
+inst05,instruction,1,40,0.97,0,got '[[POWER FROM THE SUN: HOW SOLAR ENERGY IS TRANSFORMING THE GLOBAL GRID]]'
+inst06,instruction,1,49,1.15,0,"items ['Apple', 'Banana', 'Cherry', 'Date']"
+inst07,instruction,1,360,7.65,0,ends 'orkers. That is all.'
+inst08,instruction,1,32,0.8,0,got 'sixty-three'
+summ01,summary,1,163,3.63,0,"42 words, missing []"
+summ02,summary,1,411,8.9,0,"47 words, missing []"
+summ03,summary,1,164,3.79,0,"45 words, missing []"
+summ04,summary,1,140,4.06,0,"35 words, missing []"
+know01,knowledge,1,17,0.49,0,got 'Nairobi'
+know02,knowledge,1,39,0.94,0,got '1963'
+know03,knowledge,1,19,0.51,0,got 'Jomo Kenyatta'
+know04,knowledge,1,26,0.67,0,got 'Mount Kenya'
+know05,knowledge,1,19,0.54,0,got '47'
+know06,knowledge,1,17,0.5,0,got 'Wangari Maathai'
+know07,knowledge,1,18,0.51,0,got 'Mombasa'
+know08,knowledge,1,22,0.6,0,got '20 October'
+know09,knowledge,1,16,0.45,0,got 'Au'
+know10,knowledge,1,28,0.71,0,got '8'
+know11,knowledge,1,30,0.73,0,got 'Chinua Achebe'
+know12,knowledge,1,12,0.36,0,got 'The Pacific Ocean'
