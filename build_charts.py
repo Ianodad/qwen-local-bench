@@ -12,7 +12,7 @@ S = json.load(open(os.path.join(HERE, "results", "builds", "build_summary.json")
 OUT = os.path.join(HERE, "charts")
 os.makedirs(OUT, exist_ok=True)
 COL = {"qwen3.6-35b-a3b-4bit": "#0072B2", "qwen4-35b-a3b-4bit": "#E69F00"}
-LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 (4-bit)"}
+LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 35B-A3B (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 35B-A3B (4-bit)"}
 NAMES = [n for n in COL if n in S]
 MISS_LABEL = {
     ("qwen3.6-35b-a3b-4bit", "mpesa"): "finished\nin 183 s,\n7/15 tests\npassed",
@@ -64,6 +64,6 @@ bars("Time to a working build, lower is better", "Seconds, including the model's
      lambda s: None if (s is None or not s["any_working"]) else s["median_time_s"],
      lambda v, s: "%.0f s" % v,
      "Median of 3 runs. Only builds that passed every hidden test count as working.\n"
-     "Qwen 4 M-Pesa run 1 overlapped a 3,950 s Mac sleep (17:14 to 18:20 EAT). Its recorded 577 s is kept as recorded;\n"
+     "Qwen 4 35B-A3B (4-bit) M-Pesa run 1 overlapped a 3,950 s Mac sleep (17:14 to 18:20 EAT). Its recorded 577 s is kept as recorded;\n"
      "whether the timer counted the sleep is unknown. Median of the other two runs only: 284 s (descriptive, not a replacement).")
 print("ok")

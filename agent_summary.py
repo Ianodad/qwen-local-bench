@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = ["qwen3.6-35b-a3b-4bit", "qwen4-35b-a3b-4bit"]
 COL = {NAMES[0]: "#0072B2", NAMES[1]: "#E69F00"}
-LABEL = {NAMES[0]: "Qwen 3.6 (4-bit)", NAMES[1]: "Qwen 4 (4-bit)"}
+LABEL = {NAMES[0]: "Qwen 3.6 35B-A3B (4-bit)", NAMES[1]: "Qwen 4 35B-A3B (4-bit)"}
 plt.rcParams.update({"font.size": 15, "axes.titlesize": 19, "axes.labelsize": 16, "legend.fontsize": 14,
                      "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150})
 S = {}

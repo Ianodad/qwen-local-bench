@@ -20,7 +20,7 @@ PROMPTS = json.load(open(os.path.join(HERE, "svg", "prompts.json")))
 RUBRIC = json.load(open(os.path.join(HERE, "svg", "rubric.json")))
 KEYS = list(PROMPTS)
 COL = {"qwen3.6-35b-a3b-4bit": "#0072B2", "qwen4-35b-a3b-4bit": "#E69F00"}
-LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 (4-bit)"}
+LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 35B-A3B (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 35B-A3B (4-bit)"}
 NAMES = list(COL)
 TITLE = {"icon": "Simple icon (house)", "kenya_flag": "Kenyan flag", "pelican_bike": "Pelican riding a bicycle",
          "bar_chart": "Bar chart from given numbers", "matatu": "Matatu", "badge": "Logo badge with text",
@@ -81,10 +81,10 @@ def grids():
         for j, name in enumerate(NAMES):
             ax = axes[r][c0 * 2 + j]
             draw_panel(ax, name, key, caption=False, small=True)
-            ax.set_title(LABEL[name].split(" (")[0], fontsize=14, color=COL[name], loc="left", fontweight="bold")
+            ax.set_title(LABEL[name], fontsize=12, color=COL[name], loc="left", fontweight="bold")
             if j == 0:
                 ax.annotate(TITLE[key], xy=(0, 1), xytext=(0, 34), xycoords="axes fraction", textcoords="offset points", fontsize=15, color="#222222", fontweight="bold", annotation_clip=False)
-    fig.suptitle("Same prompts, same settings: Qwen 3.6 (blue) vs Qwen 4 (orange)", fontsize=24, y=0.995)
+    fig.suptitle("Same prompts, same settings: Qwen 3.6 35B-A3B (4-bit, blue) vs Qwen 4 35B-A3B (4-bit, orange)", fontsize=24, y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.97), h_pad=2.2)
     fig.savefig(os.path.join(OUT, "svg_overview.png"))
     plt.close(fig)
@@ -126,7 +126,7 @@ def blind():
                   "Reply with ONLY this JSON: {\"A\": {\"score\": <0-3>, \"reason\": \"<max 30 words>\"}, \"B\": {\"score\": <0-3>, \"reason\": \"<max 30 words>\"}}")
         a, b = [os.path.join(work, "%s_%s.png" % (k, L)) for L in "AB"]
         for attempt in range(2):
-            p = subprocess.run([os.environ.get("CODEX_BIN", "codex"), "exec", "-m", "gpt-6.1-sol", "-s", "read-only", "--skip-git-repo-check",
+            p = subprocess.run(["/home/box/.local/bin/codex", "exec", "-m", "gpt-6.1-sol", "-s", "read-only", "--skip-git-repo-check",
                                 "-C", work, "-i", a, "-i", b], input=prompt, capture_output=True, text=True, timeout=900)
             out = p.stdout
             got = None

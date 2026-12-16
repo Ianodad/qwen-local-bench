@@ -13,7 +13,7 @@ OUT = os.path.join(HERE, "charts")
 os.makedirs(OUT, exist_ok=True)
 # Okabe-Ito colorblind-friendly palette
 COL = {"qwen3.6-35b-a3b-4bit": "#0072B2", "qwen4-35b-a3b-4bit": "#E69F00"}
-LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 (4-bit)"}
+LABEL = {"qwen3.6-35b-a3b-4bit": "Qwen 3.6 35B-A3B (4-bit)", "qwen4-35b-a3b-4bit": "Qwen 4 35B-A3B (4-bit)"}
 NAMES = [n for n in ["qwen3.6-35b-a3b-4bit", "qwen4-35b-a3b-4bit"] if n in S]
 plt.rcParams.update({"font.size": 15, "axes.titlesize": 19, "axes.labelsize": 16, "legend.fontsize": 14,
                      "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150})

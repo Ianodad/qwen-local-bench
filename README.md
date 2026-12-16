@@ -1,8 +1,8 @@
 # qwen-local-bench
 
-A local benchmark that compares two open models, **Qwen 4** and **Qwen 3.6** (both 4-bit MLX versions), on one MacBook. It runs four tests: a 42-question quiz with speed and memory measurements, three small build projects, 8 SVG drawings and an agent test with tool use.
+A local benchmark that compares two open models, **Qwen 4 35B-A3B (4-bit)** and **Qwen 3.6 35B-A3B (4-bit)** (MLX versions), on one MacBook. It runs four tests: a 42-question quiz with speed and memory measurements, three small build projects, 8 SVG drawings and an agent test with tool use.
 
-Blog post: [BLOG LINK, pending publication]
+Blog post: "Qwen 4 35B-A3B vs Qwen 3.6 35B-A3B (4-bit) on My MacBook: Four Tests, and No Model Won Them All". [BLOG LINK, pending publication]
 
 ## What was tested
 
@@ -17,8 +17,8 @@ Settings: temperature 0 and thinking on (the default for both models). Token lim
 
 Models, by their Hugging Face IDs:
 
-- Qwen 3.6: [lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit](https://huggingface.co/lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit)
-- Qwen 4: [mlx-community/Qwen4-35B-A3B-4bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit)
+- Qwen 3.6 35B-A3B (4-bit): [lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit](https://huggingface.co/lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit)
+- Qwen 4 35B-A3B (4-bit): [mlx-community/Qwen4-35B-A3B-4bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit)
 
 The model weights are not included. Download them yourself.
 
@@ -26,14 +26,14 @@ The model weights are not included. Download them yourself.
 
 - Apple M5 Pro MacBook, 64 GB memory, macOS 26.6.2
 - Python 3.12.13, MLX 0.32.5, transformers 5.26.0
-- mlx-lm 0.1.dev1008+g9e1accb77, a pinned fork (jundot/mlx-lm, commit 9e1accb), because the released mlx-lm could not load Qwen 4
+- mlx-lm 0.1.dev1008+g9e1accb77, a pinned fork (jundot/mlx-lm, commit 9e1accb), because the released mlx-lm could not load Qwen 4 35B-A3B (4-bit)
 - Run on 9 Dec 2026
 
 The recorded model fingerprints are in `results/summary.json` (`sha256_config.json` and `sha256_model.safetensors.index.json`). The exact Hugging Face revision that was downloaded was not recorded.
 
 ## Headline results
 
-| Test | Qwen 3.6 | Qwen 4 |
+| Test | Qwen 3.6 35B-A3B (4-bit) | Qwen 4 35B-A3B (4-bit) |
 |---|---|---|
 | Writing speed, short question | about 102 tokens/s | about 63 tokens/s |
 | Quiz score | 38 of 42 | 42 of 42 |
@@ -54,7 +54,7 @@ Limits worth knowing:
 - The samples are small: 42 quiz questions, 3 build projects, 8 drawings and 3 workflows.
 - Some quiz and agent checkers look for key facts, numbers or end states, not the full meaning of an answer.
 - The clock drawing prompt used in this run said the hour hand is "a quarter of the way between 3 and 4", which contradicts 3:45. `svg/prompts.as-run.json` is the prompt as it was run. `svg/prompts.json` has the corrected wording for future runs. Scores were not changed.
-- Qwen 4's first M-Pesa build run overlapped a period when the Mac was asleep. Its recorded time is kept as recorded.
+- Qwen 4 35B-A3B (4-bit)'s first M-Pesa build run overlapped a period when the Mac was asleep. Its recorded time is kept as recorded.
 
 ## How to run
 
